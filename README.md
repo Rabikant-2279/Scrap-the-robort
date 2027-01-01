@@ -20,6 +20,19 @@ Open the live page, tap **Talk**, and say *"YouTube kholo"*.
 > The web app lives inside the browser, so it cannot open desktop apps or click
 > your screen. For that, run the Desktop App below.
 
+## 📲 Download / Install — teen tareeke
+1. **App install (PWA):** live page par **Install App** button, ya Chrome
+   menu (⋮) → *Install app / Add to Home screen*. Phone/laptop par real
+   app ki tarah chalega.
+2. **Chrome Extension:** [`downloads/scrap-robot-extension.zip`](downloads/scrap-robot-extension.zip)
+   download karke extract karo → `chrome://extensions` → **Developer mode**
+   ON → **Load unpacked** → `extension` folder chuno. Scrap Chrome ke
+   **side panel** me rahega (toolbar icon ya **Alt+S**); tab badalne par
+   bhi "Hey Scrap" sunega, right-click → *"Scrap se poochho"*, aur
+   "📄 Yeh page samjhao" bhi hai. (Web Store par abhi nahi hai.)
+3. **Desktop App:** [`downloads/scrap-robot-desktop.zip`](downloads/scrap-robot-desktop.zip)
+   — asli Jarvis mode + Always-ON background (neeche dekho).
+
 ## 🖥 Desktop App (real Jarvis mode)
 This is the real computer-control version. It runs **on your own laptop**:
 

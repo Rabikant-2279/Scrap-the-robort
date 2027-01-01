@@ -31,7 +31,6 @@ button.ghost{background:#162f5e;color:#eef3ff;border:1px solid #274a86}
 .chip{background:#162f5e;border:1px solid #274a86;color:#dbe7ff;padding:8px 12px;border-radius:999px;cursor:pointer;font-size:13px}
 .card{background:#0e2650;border:1px solid #274a86;border-radius:14px;padding:16px;margin-top:16px;line-height:1.55}
 .card h3{margin:0 0 8px;color:#f5b301}small{color:#b9c8e8}
-#installBtn{display:none}
 </style>
 </head>
 <body>
@@ -55,6 +54,16 @@ button.ghost{background:#162f5e;color:#eef3ff;border:1px solid #274a86}
 <p>Apni free Groq API key yahan daalo — key <b>sirf tumhare browser me</b> save hogi, kahin upload nahi hogi. Phir Scrap har sawaal ka real AI jawab dega. Bina key ke bhi commands chalte hain.</p>
 <div class="row"><input type="text" id="keyInp" placeholder="Groq API key (gsk_...)"><button id="keyBtn">Save Key</button><button class="ghost" id="keyDel">Remove</button></div>
 <small id="keyState"></small></div>
+
+<div class="card"><h3>📲 Download / Install karo</h3>
+<p>Teen tareeke hain — jo pasand aaye:</p>
+<p><b>1. App ki tarah install (phone/laptop):</b> upar wala <b>Install App</b> button dabao. Button na dikhe toh Chrome menu (⋮) → <b>Install app / Add to Home screen</b>.</p>
+<p><b>2. Chrome Extension:</b> side panel me Scrap hamesha saath rahega, tab badalne par bhi "Hey Scrap" sunega.</p>
+<div class="row"><a href="downloads/scrap-robot-extension.zip" download><button>⬇ Chrome Extension (.zip)</button></a></div>
+<p><small>Install: zip extract karo → Chrome me <code>chrome://extensions</code> kholo → <b>Developer mode</b> ON → <b>Load unpacked</b> → <code>extension</code> folder chuno. Phir toolbar icon ya <b>Alt+S</b> se panel khulega. (Web Store par abhi nahi hai, isliye yeh tareeka hai.)</small></p>
+<p><b>3. Desktop App (asli Jarvis + background):</b> apps kholna, file edit, screen click, hamesha background me sunna.</p>
+<div class="row"><a href="downloads/scrap-robot-desktop.zip" download><button>⬇ Desktop App (.zip)</button></a></div>
+<p><small>Windows: extract karke <code>START-SCRAP-BACKGROUND.bat</code> double-click — ek baar ON, phir hamesha ON. Mac/Linux: <code>./start-background.sh</code>. Band karna ho toh <code>STOP-SCRAP.bat</code>.</small></p></div>
 
 <div class="card"><h3>🌙 Background me chalega?</h3>
 <p>Sach baat yeh hai: <b>web app tab band karne par mic band ho jata hai</b> — yeh browser ka safety rule hai, koi website isse nahi tod sakti. Tab khula rakho toh "Hey Scrap" wake mode chalega. Screen band na ho, iske liye:</p>
@@ -152,8 +161,8 @@ function showVoice(){voiceBtn.textContent='🔊 Voice: '+(voiceOn?'ON':'OFF')}
 voiceBtn.onclick=()=>{voiceOn=!voiceOn;localStorage.setItem('scrapVoice',voiceOn?'on':'off');showVoice();if(!voiceOn)speechSynthesis.cancel();else reply('Namaste. Main Scrap Robot hoon. Boliye, kya karna hai?')};
 showVoice();
 // PWA install
-let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('installBtn').style.display='block'});
-document.getElementById('installBtn').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}};
+let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;void 0});
+document.getElementById('installBtn').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else if(window.matchMedia('(display-mode: standalone)').matches){reply('App pehle se installed hai.')}else{reply('Install ke liye Chrome menu (⋮) kholo, phir Install app ya Add to Home screen dabao. Neeche Download card me Chrome Extension aur Desktop App bhi hai.')}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 // Screen wake lock: tab khula hai toh screen band nahi hogi, wake mode chalega
 let wakeLock=null;const awakeBtn=document.getElementById('awakeBtn');
