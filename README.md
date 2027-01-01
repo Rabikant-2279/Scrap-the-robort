@@ -20,6 +20,18 @@ Open the live page, tap **Talk**, and say *"YouTube kholo"*.
 > The web app lives inside the browser, so it cannot open desktop apps or click
 > your screen. For that, run the Desktop App below.
 
+## 🎙 Any work by command — bolo, ho jayega
+Bina AI key ke bhi: *"YouTube par Python tutorial chalao"*, *"Spotify par
+gaana bajao"*, *"Mausam kaisa hai"*, *"2 minute ka timer lagao"*, *"Task
+add karo…" / "Mere task dikhao"*, *"Maps me Bengaluru dikhao"*, *"100
+dollar rupees me kitne"*, *"500 ka 20 percent"*, *"Amazon par
+headphones"*, *"Email likho…"*, news, translate, joke, motivation, aur
+30+ websites (LeetCode, ChatGPT, Gemini, Drive, Notion…). Desktop par
+isiliye apps (VS Code, Zoom, Teams, VLC…), file edit, screen click aur
+multi-step agent bhi. Poori list: bolo **"Help, kya kar sakte ho"**.
+Safety wahi: delete/payment/password/OTP mana, confirm-wale kaam Haan
+ke bina nahi.
+
 ## 📲 Download / Install — chaar tareeke
 1. **App install (PWA):** live page par **Install App** button, ya Chrome
    menu (⋮) → *Install app / Add to Home screen*. Phone/laptop par real
@@ -65,7 +77,7 @@ python scrap_jarvis.py --tray                     # system-tray icon (pip instal
 ### Always-ON mode (ek baar ON, phir hamesha ON)
 `--always-on` chalate hi Scrap: background me chalega, "Hey Scrap" sunega, **crash ya band ho jaye toh supervisor khud restart karega**, aur **laptop on/login par khud start** hoga. Terminal/tab band karne se kuch nahi hoga.
 Band sirf tab hoga jab tum band karoge: `python scrap_jarvis.py --stop` ya `STOP-SCRAP.bat` / `./stop-scrap.sh` (login autostart bhi hat jayega). Status: `--status` me `always-on: True` dikhega.
-Web app me "Hey Scrap" ON karne par woh setting yaad rehti hai — page dobara khulne/tab par wapas aane par wake mode khud resume hota hai (browser mic rule: tab bilkul band = mic band, isliye sach-much background Desktop Always-ON hi hai).
+**"Hey Scrap" kabhi bhi, Siri ki tarah:** Talk ek baar dabate hi wake ON ho jata hai aur ON rehta hai. YouTube khulne ke baad bhi Scrap sunta rahega — web app me site alag popup window me khulti hai, extension panel tab badalne par bhi saath rehta hai, aur 20 second tak agla command bina wake word ke bhi chalta hai. YouTube tab par hi rehna hai toh web app me **🪟 Mini Scrap** dabao (hamesha-upar chhoti window). Browser mic rule: web tab bilkul band = mic band, isliye sach-much background Desktop Always-ON hi hai.
 
 Windows: `START-SCRAP-BACKGROUND.bat` / `STOP-SCRAP.bat` · Mac/Linux: `./start-background.sh` / `./stop-scrap.sh`
 PID + log: `~/.scrap-robot/` · Ek hi Scrap chalega — dusra start nahi hoga.
