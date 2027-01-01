@@ -79,6 +79,16 @@ desktop\build-app.bat      :: creates dist\ScrapRobot.exe
   (asks first, keeps a backup)
 - 👀 Screen click: *"Screen par Play button dabao"* — Scrap finds the button,
   shows a red marker, and clicks **only after you say Haan**. Never blind.
+- 🤖 **Multi-step agent loop:** *"Agent: YouTube kholo, search box par click
+  karke Python tutorial type karo, phir Enter dabao"* — Scrap screen dekhta
+  hai, **ek step** decide karta hai, marker ke saath confirm maangta hai,
+  step karta hai, phir **screen dobara dekh ke agla step** khud decide
+  karta hai — jab tak kaam poora na ho, step limit (default 8, max 12)
+  na aa jaye, ya tum **Rok do** na dabao. Har step ka history page par
+  dikhta hai. Chaaho toh *"Is task ke sab steps approve"* tick karke ek
+  task ke liye bina ruke chalwa sakte ho (safety refusal phir bhi rahega).
+  CLI: `python scrap_jarvis.py --agent "goal"` (`--approve-all`,
+  `--max-steps` bhi hain). Iske liye `GROQ_API_KEY` + `pyautogui` chahiye.
 - 🖱 Scroll, keys, drag · 📸 screenshot · 📝 notes · 🧠 Groq AI brain for complex commands
 
 ### Safety (Jarvis with brakes)
@@ -102,7 +112,7 @@ cd desktop && python test_scrap_jarvis.py
 
 ## Roadmap
 - [x] Background mode (daemon + autostart + tray + wake-listen)
-- [ ] Multi-step agent loop (click → see screen → next step)
+- [x] Multi-step agent loop (see screen → one step → confirm → see screen → next step)
 - [ ] Phone control
 - [ ] Scrap inside AI Study Guide as a voice helper
 
