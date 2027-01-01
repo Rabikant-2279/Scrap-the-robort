@@ -39,17 +39,19 @@ button.ghost{background:#162f5e;color:#eef3ff;border:1px solid #274a86}
 <main>
 <div class="robot" id="robot"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>
 <h1>Bolo. <span>Ho jayega.</span></h1>
-<p class="tag">Hey Scrap — websites kholo, search karo, note banao, sawaal poochho. Type ya bolke.</p>
+<p class="tag">Scrap — websites kholo, search karo, note banao, sawaal poochho. Type ya bolke.</p>
 <div id="log"></div>
 <div class="row">
 <button id="talkBtn">🎙 Talk</button>
 <input type="text" id="inp" placeholder='Bolo ya likho: "YouTube kholo"'>
 <button id="sendBtn">Send</button>
-<button class="ghost" id="wakeBtn">👂 Hey Scrap: OFF</button>
+<button class="ghost" id="wakeBtn">👂 Scrap: OFF</button>
 <button class="ghost" id="voiceBtn">🔊 Voice: ON</button>
+<button class="ghost" id="micBtn">🎤 Mic Permission / Test</button>
 <button class="ghost" id="pipBtn">🪟 Mini Scrap (YouTube ke upar)</button>
 </div>
-<p class="tag" id="status">Talk dabao — phir kabhi bhi bolo "Hey Scrap", Siri ki tarah.</p>
+<p class="tag" id="status">Pehle 🎤 Mic Permission dabao, phir har command se pehle bolo "Scrap".</p>
+<p class="tag" id="micState"></p>
 <div class="chips" id="chips"></div>
 
 <div class="card"><h3>🎙 Command se koi bhi kaam</h3>
@@ -63,7 +65,7 @@ button.ghost{background:#162f5e;color:#eef3ff;border:1px solid #274a86}
 <div class="card"><h3>📲 Download / Install karo</h3>
 <p>Chaar tareeke hain — jo pasand aaye:</p>
 <p><b>1. App ki tarah install (phone/laptop):</b> upar wala <b>Install App</b> button dabao. Button na dikhe toh Chrome menu (⋮) → <b>Install app / Add to Home screen</b>.</p>
-<p><b>2. Chrome Extension:</b> side panel me Scrap hamesha saath rahega, tab badalne par bhi "Hey Scrap" sunega.</p>
+<p><b>2. Chrome Extension:</b> side panel me Scrap hamesha saath rahega, tab badalne par bhi "Scrap" sunega.</p>
 <div class="row"><a href="downloads/scrap-robot-extension.zip" download><button>⬇ Chrome Extension (.zip)</button></a></div>
 <p><small>Install: zip extract karo → Chrome me <code>chrome://extensions</code> kholo → <b>Developer mode</b> ON → <b>Load unpacked</b> → <code>extension</code> folder chuno. Phir toolbar icon ya <b>Alt+S</b> se panel khulega. (Web Store par abhi nahi hai, isliye yeh tareeka hai.)</small></p>
 <p><b>3. Desktop App (asli Jarvis + background):</b> apps kholna, file edit, screen click, hamesha background me sunna, aur <b>multi-step agent</b> — screen dekh ke ek-ek step, confirm ke saath, poora kaam khud karta hai.</p>
@@ -74,7 +76,7 @@ button.ghost{background:#162f5e;color:#eef3ff;border:1px solid #274a86}
 <p><small>Windows: zip extract karke <code>INSTALL-WINDOWS.bat</code> double-click — bas, install ho jayega. Mac: <code>install-mac.command</code> · Linux: <code>./install-linux.sh</code>. Windows ki ek-file <code>ScrapRobot-Setup.exe</code> repo ke Releases page par milegi.</small></p></div>
 
 <div class="card"><h3>🌙 Background me chalega?</h3>
-<p><b>Siri ki tarah kabhi bhi "Hey Scrap" bolo:</b> Talk ek baar dabate hi Hey Scrap ON ho jata hai aur ON hi rehta hai. YouTube khulne ke baad bhi Scrap sunta rahega — site alag chhoti window me khulti hai, aur agla command bina wake word ke bhi chalega. YouTube tab par hi rehna hai toh upar <b>🪟 Mini Scrap</b> dabao — chhoti window hamesha upar rahegi, wahan se bolo. Sach baat yeh hai: <b>web app tab bilkul band karne par mic band ho jata hai</b> — yeh browser ka safety rule hai. Tab band karke bhi sunna hai toh Chrome Extension (side panel) ya Desktop Always-ON chalao. Screen band na ho, iske liye:</p>
+<p><b>Siri ki tarah kabhi bhi "Scrap" bolo:</b> Talk ek baar dabate hi Scrap ON ho jata hai aur ON hi rehta hai. <b>Scrap sirf "Scrap" par jagega</b> — har command se pehle bolo <i>"Scrap, YouTube kholo"</i>, agla command bhi <i>"Scrap, search Python tutorial"</i>. Aas-paas ki baaton ya YouTube ki awaaz par kuch nahi chalega. YouTube khulne ke baad bhi Scrap sunta rahega — site alag chhoti window me khulti hai. YouTube tab par hi rehna hai toh upar <b>🪟 Mini Scrap</b> dabao — chhoti window hamesha upar rahegi, wahan se bolo. Sach baat yeh hai: <b>web app tab bilkul band karne par mic band ho jata hai</b> — yeh browser ka safety rule hai. Tab band karke bhi sunna hai toh Chrome Extension (side panel) ya Desktop Always-ON chalao. Screen band na ho, iske liye:</p>
 <div class="row"><button class="ghost" id="awakeBtn">🔆 Screen ON rakho: OFF</button></div>
 <p><small>Sach-much ka background (terminal/tab band, phir bhi Scrap sune aur kaam kare) <b>Desktop App</b> me hai: <code>python scrap_jarvis.py --always-on</code> — <b>ek baar ON, phir hamesha ON</b>: background me sunega, crash ya laptop restart par khud wapas chalega. Band sirf <code>--stop</code> / STOP-SCRAP se hoga.</small></p></div>
 
@@ -86,9 +88,9 @@ button.ghost{background:#162f5e;color:#eef3ff;border:1px solid #274a86}
 <script>
 const log=document.getElementById('log'),inp=document.getElementById('inp'),robot=document.getElementById('robot');
 function add(t,who){const d=document.createElement('div');d.className='msg '+(who||'scrap');d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
-const store={get(k){try{return store.get(k)}catch(e){return null}},
- set(k,v){try{store.set(k,v)}catch(e){}},
- del(k){try{store.del(k)}catch(e){}}};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+ set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+ del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let voiceOn=store.get('scrapVoice')!=='off';store.del('scrapRaviVoice');
 const voiceBtn=document.getElementById('voiceBtn');
 function showVoice(){voiceBtn.textContent='🔊 Voice: '+(voiceOn?'ON':'OFF')}
@@ -168,8 +170,8 @@ async function extraCommand(q,s){
  if(/(voice|awaaz|awaz)\s*(chalu|on|shuru)/.test(s)){voiceOn=true;store.set('scrapVoice',voiceOn?'on':'off');showVoice();return done('Voice chalu kar di.')}
  if(s.includes('chup')||s.trim()==='stop'||s.includes('bolna band')){
   speechSynthesis.cancel();add('Theek hai, chup ho gaya.');return true}
- if(/hey scrap\s*(band|off)/.test(s)||s.includes('sunna band')){
-  setWake(false,true);add('Hey Scrap band kar diya. Phir chalu karne ke liye Hey Scrap button dabao.');return true}
+ if(/scrap\s*(band|off)/.test(s)||s.includes('sunna band')){
+  setWake(false,true);add('Scrap band kar diya. Phir chalu karne ke liye Scrap button dabao.');return true}
  let m=s.match(/(\d+)\s*(second|sec|minute|min|ghante|hour)/);
  if(m&&(s.includes('timer')||s.includes('yaad dila')||s.includes('reminder')||s.includes('alarm'))){
   const n=+m[1],mult=/ghante|hour/.test(m[2])?3600:/minute|min/.test(m[2])?60:1;
@@ -264,22 +266,21 @@ async function extraCommand(q,s){
  return false;
 }
 
-// Voice — Siri-style "Hey Scrap" anytime.
+// Voice — Siri-style "Scrap" anytime.
 // Talk ek baar dabao, wake ON ho jata hai aur ON rehta hai. Site khulne
 // ke baad bhi sunta hai: site alag popup window me khulti hai (Scrap page
-// band/hidden nahi hota), wake auto-ON hota hai, aur 20 second tak agla
-// command bina wake word ke bhi chalta hai. YouTube tab par rehna hai toh
+// band/hidden nahi hota). WAKE-WORD ONLY: har command se pehle
+// "Scrap" bolna hai. YouTube tab par rehna hai toh
 // Mini Scrap (Picture-in-Picture) window hamesha upar rehti hai.
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,recActive=false,wake=store.get('scrapWake')==='on';
-let followUntil=0,restartTimer=null,pipWin=null,pipStatus=null,errCount=0,lastHint=0;
+let awaitingUntil=0,restartTimer=null,pipWin=null,pipStatus=null,errCount=0,lastHint=0,micOk=false;
 const wakeBtn=document.getElementById('wakeBtn'),statusEl=document.getElementById('status');
 function setStatus(t){statusEl.textContent=t;if(pipStatus)pipStatus.textContent=t}
-function wakeLabel(){wakeBtn.textContent='👂 Hey Scrap: '+(wake?'ON':'OFF')}
+function wakeLabel(){wakeBtn.textContent='👂 Scrap: '+(wake?'ON':'OFF')}
 let siteWin=null;
 function openSite(url,label){
  if(SR&&!wake)setWake(true,true);          // site ke baad bhi sunta rahe
- followUntil=Date.now()+20000;             // agla command bina wake word
  let w=null;
  try{
   if(siteWin&&!siteWin.closed){siteWin.location.href=url;siteWin.focus();w=siteWin}
@@ -291,14 +292,66 @@ function openSite(url,label){
   const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';
   a.textContent='▶ '+label+' kholo';
   a.style.cssText='display:inline-block;margin-top:8px;padding:10px 16px;background:#f5b301;color:#111;border-radius:10px;font-weight:700;text-decoration:none';
-  a.onclick=()=>{followUntil=Date.now()+20000;if(wake&&!recActive)setTimeout(()=>listen(true),600)};
+  a.onclick=()=>{if(wake&&micOk&&!recActive)setTimeout(()=>listen(true),600)};
   d.appendChild(document.createElement('br'));d.appendChild(a);
   speak(label+' kholne ke liye screen par button dabao. Main sun raha hoon.');
  }else{
-  reply(label+' khol diya. Main sun raha hoon, bolo agla command kya hai?');
+  reply(label+' khol diya. Agle command ke liye bolo Scrap, phir command.');
  }
- setTimeout(()=>{if(wake&&!recActive)listen(true)},900);
+ setTimeout(()=>{if(wake&&micOk&&!recActive)listen(true)},900);
 }
+
+// Mic permission: SpeechRecognition akela kai baar prompt dikhaye bina
+// not-allowed de deta hai (auto-start, iframe, in-app browser). Isliye
+// Talk/Mic button (user ke click) par pehle getUserMedia se sach me
+// permission maango — prompt tabhi aayega jab state "prompt" ho; site
+// setting me Allow hai toh prompt nahi aayega, seedha mic test pass hoga.
+const micBtn=document.getElementById('micBtn'),micState=document.getElementById('micState');
+function micMsg(t){micState.textContent=t}
+async function ensureMic(){
+ if(!window.isSecureContext){micMsg('❌ Mic sirf secure (https) page par chalta hai.');
+  reply('Yeh page secure nahi hai, isliye mic nahi chalega. Scrap ka https wala link Chrome me kholo.');return false}
+ if(window.top!==window.self){micMsg('❌ Scrap kisi app/frame ke andar khula hai — wahan mic block hota hai.');
+  const d=add('Scrap is app ke andar khula hai, isliye mic permission nahi mil rahi — site setting ON hone par bhi. Neeche button se Scrap ko seedha Chrome me kholo, wahan Talk dabao.');
+  const a=document.createElement('a');a.href=location.href;a.target='_blank';a.rel='noopener';
+  a.textContent='↗ Scrap Chrome me kholo';
+  a.style.cssText='display:inline-block;margin-top:8px;padding:10px 16px;background:#f5b301;color:#111;border-radius:10px;font-weight:700;text-decoration:none';
+  d.appendChild(document.createElement('br'));d.appendChild(a);return false}
+ if(!SR){micMsg('❌ Is browser me voice recognition nahi hai (Brave/Firefox/in-app browser me band hota hai).');
+  reply('Is browser me bolke command nahi chalega. Google Chrome me yahi link kholo, wahan mic chalega. Type karke command yahan bhi chalega.');return false}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  micMsg('❌ Is browser me mic access nahi hai — Google Chrome use karo.');return false}
+ try{
+  if(navigator.permissions&&navigator.permissions.query){
+   const st=await navigator.permissions.query({name:'microphone'});
+   micMsg('Mic permission state: '+st.state+(st.state==='granted'?' ✅':st.state==='denied'?' ❌':' — Allow dabana hoga'));
+   st.onchange=()=>micMsg('Mic permission state: '+st.state)}}
+ catch(e){}
+ micMsg('🎤 Mic maang raha hoon… upar Allow dabao (agar poochhe).');
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  stream.getTracks().forEach(t=>t.stop());   // sirf permission test tha
+  micOk=true;errCount=0;store.set('scrapMic','ok');
+  micBtn.textContent='🎤 Mic: ON ✅';micMsg('✅ Mic mil gaya. Ab har command se pehle bolo: Scrap, phir command.');
+  return true;
+ }catch(e){
+  micOk=false;micBtn.textContent='🎤 Mic Permission / Test';
+  const name=(e&&e.name)||'';
+  if(name==='NotAllowedError'||name==='SecurityError'){
+   micMsg('❌ Mic permission nahi mili ('+name+').');
+   reply('Mic permission nahi mili. Teen cheezein check karo. Ek, address bar ke lock icon me Microphone Allow karo, phir page refresh karke Mic Permission dabao. Do, laptop ki system setting me Chrome ke liye mic ON karo — Windows me Settings, Privacy, Microphone; Mac me System Settings, Privacy, Microphone. Teen, Scrap kisi app ke andar nahi, seedha Google Chrome me kholo. Site setting ON hai phir bhi nahi ho raha toh aksar system setting ya in-app browser rokta hai.')}
+  else if(name==='NotFoundError'||name==='OverconstrainedError'){
+   micMsg('❌ Koi mic nahi mila.');
+   reply('Laptop me mic nahi mila. Headphone ya mic lagao, phir Mic Permission dabao.')}
+  else if(name==='NotReadableError'||name==='AbortError'){
+   micMsg('❌ Mic kisi aur app me busy hai.');
+   reply('Mic kisi aur app me chal raha hai. Woh app band karke phir Mic Permission dabao.')}
+  else{micMsg('❌ Mic error: '+name);
+   reply('Mic me dikkat aayi. Page refresh karke Mic Permission phir dabao, ya type karke command do.')}
+  return false}
+}
+micBtn.onclick=async()=>{if(await ensureMic()){setWake(true,true);
+ add('Scrap ON hai. Bolo: Scrap, YouTube kholo. Har command se pehle Scrap bolna hai.')}};
 function listen(forWake,win){
  win=win||((pipWin&&!pipWin.closed)?pipWin:window);
  const Ctor=win.SpeechRecognition||win.webkitSpeechRecognition;
@@ -307,57 +360,67 @@ function listen(forWake,win){
  let r;try{r=new Ctor()}catch(e){return}
  rec=r;recActive=true;r.lang='en-IN';r.interimResults=false;r.continuous=false;r.maxAlternatives=3;
  robot.classList.add('listening');
- setStatus(wake?'👂 Sun raha hoon — kabhi bhi bolo "Hey Scrap", phir command.':'🎙 Sun raha hoon… bolo.');
+ setStatus(wake?'👂 Sun raha hoon — sirf "Scrap" par jagunga. Bolo: Scrap, YouTube kholo.':'🎙 Sun raha hoon… bolo.');
  r.onresult=e=>{
   errCount=0;
   const alts=[...e.results[0]].map(a=>a.transcript.trim()).filter(Boolean);
   const t=alts.find(a=>/scrap|स्क्रैप|kholo|search|chalao|bajao|timer|task/i.test(a))||alts[0]||'';
   if(!t)return;
   if(speechSynthesis.speaking&&/khol diya|sun raha hoon|haan,? boliye/i.test(t))return; // apni awaaz na sune
-  if(forWake){
-   const m=t.match(/(?:hey|hi|hello|ok|हे|हाय)\s+(?:scrap|स्क्रैप)\b[, ]*(.*)/i)||t.match(/^(?:scrap|स्क्रैप)\b[, ]+(.+)/i);
-   if(m){followUntil=Date.now()+20000;const cmd=(m[1]||'').trim();
-    if(cmd)handle(cmd);else reply('Haan, boliye. Kya karna hai?')}
-   else if(Date.now()<followUntil){followUntil=Date.now()+20000;handle(t)}
-   else if(/kholo|search|chalao|bajao|timer|task add|mausam/i.test(t)&&Date.now()-lastHint>30000){
-    lastHint=Date.now();reply('Sun liya. Pehle bolo Hey Scrap, phir command — jaise Hey Scrap, YouTube kholo.')}
-   // warna aas-paas ki baatein ignore — sirf "Hey Scrap" par jagega
-  }else{followUntil=Date.now()+20000;handle(t)}
+  // Wake-word ONLY: bina "Scrap" koi command nahi chalega.
+  // Sirf ek chhoot hai — khaali "Scrap" bolne ke baad Scrap
+  // "Haan, boliye" kehta hai, tab agla ek command bina wake word chalega.
+  const m=t.match(/^(?:scrap\b|स्क्रैप)[, ]*(.*)/i);
+  if(m){const cmd=(m[1]||'').trim();
+   if(cmd){awaitingUntil=0;handle(cmd)}
+   else{awaitingUntil=Date.now()+15000;reply('Haan, boliye. Kya karna hai?')}}
+  else if(Date.now()<awaitingUntil){awaitingUntil=0;handle(t)}
+  // warna sab ignore — aas-paas ki baatein, YouTube ki awaaz, kuch nahi chalega
  };
  r.onerror=e=>{
-  if(e.error==='not-allowed'||e.error==='service-not-allowed'){
-   // Wake setting band mat karo — sirf batao, Talk dabane par phir try hoga
-   errCount=99;
-   setStatus('Mic permission band hai — address bar se mic Allow karo, phir Talk dabao.');
+  if(e.error==='not-allowed'){
+   micOk=false;errCount=99;   // loop roko — Mic Permission button se phir shuru hoga
+   setStatus('Mic permission nahi mili — 🎤 Mic Permission button dabao.');
+   micMsg('❌ Mic permission nahi mili. Site setting ON hai toh system mic setting aur Chrome me seedha kholna check karo.');
    if(Date.now()-lastHint>30000){lastHint=Date.now();
-    reply('Mic permission nahi mili. Address bar me mic allow karke phir Talk dabaiye.')}} 
+    reply('Mic permission nahi mili. Upar Mic Permission button dabao — wahi sahi wajah batayega.')}} 
+  else if(e.error==='service-not-allowed'){
+   micOk=false;errCount=99;
+   setStatus('Is browser me voice service band hai — Google Chrome me kholo.');
+   if(Date.now()-lastHint>30000){lastHint=Date.now();
+    reply('Is browser me bolke command band hai. Scrap ko Google Chrome me kholo, wahan chalega.')}} 
+  else if(e.error==='audio-capture'){
+   micOk=false;errCount=99;
+   setStatus('Mic nahi mila ya busy hai — mic check karke Mic Permission dabao.')}
   else if(e.error==='network'){errCount++;
    if(errCount===3)setStatus('Voice service tak nahi pahunch raha — internet check karo, ya type karke command do.')}
   else if(e.error!=='aborted')errCount++;
  };
  r.onend=()=>{recActive=false;robot.classList.remove('listening');
-  if(wake&&errCount<99){clearTimeout(restartTimer);
+  if(wake&&micOk&&errCount<99){clearTimeout(restartTimer);
    const wait=errCount?Math.min(8000,500*Math.pow(2,errCount)):350;
    const again=()=>{if(speechSynthesis.speaking){restartTimer=setTimeout(again,500)}else listen(true)};
    restartTimer=setTimeout(again,wait)}
-  else if(!wake)setStatus('Talk dabao — phir kabhi bhi bolo "Hey Scrap", Siri ki tarah.')};
+  else if(!wake)setStatus('Talk dabao — phir har command se pehle bolo "Scrap".')};
  try{r.start()}catch(e){recActive=false;
   if(wake)setTimeout(()=>listen(true),1000)}
 }
 function setWake(on,quiet){
  wake=on;store.set('scrapWake',on?'on':'off');wakeLabel();
- if(on){if(!quiet)reply('Hey Scrap ON. Ab kabhi bhi bolo, main sun raha hoon. Band karne ke liye yahi button dabao.');
-  if(!recActive)listen(true)}
- else{clearTimeout(restartTimer);followUntil=0;if(rec)try{rec.stop()}catch(e){}
-  setStatus('Hey Scrap OFF hai. Talk dabao ya Hey Scrap ON karo.')}
+ if(on){if(!quiet)reply('Scrap ON. Har command se pehle bolo Scrap, phir command. Band karne ke liye yahi button dabao.');
+  if(micOk&&!recActive)listen(true)}
+ else{clearTimeout(restartTimer);awaitingUntil=0;if(rec)try{rec.stop()}catch(e){}
+  setStatus('Scrap OFF hai. Talk dabao ya Scrap ON karo.')}
 }
-wakeBtn.onclick=()=>{errCount=0;setWake(!wake)};
-document.getElementById('talkBtn').onclick=()=>{
- errCount=0;followUntil=Date.now()+20000;
- if(SR&&!wake){setWake(true,true);
-  add('Hey Scrap ON kar diya — ab kabhi bhi bolo "Hey Scrap", Siri ki tarah. Band karne ke liye Hey Scrap button dabao.')}
- else if(!recActive)listen(true);
- else setStatus('👂 Sun raha hoon — bolo, command kya hai?');
+wakeBtn.onclick=async()=>{errCount=0;if(!wake&&!micOk&&!(await ensureMic()))return;setWake(!wake)};
+document.getElementById('talkBtn').onclick=async()=>{
+ errCount=0;
+ if(!micOk&&!(await ensureMic()))return;   // pehle permission, phir sunna
+ if(!wake)setWake(true,true);
+ add('Scrap ON hai. Bolo: Scrap, YouTube kholo. Har command se pehle Scrap bolna hai.');
+ if(recActive&&rec){try{rec.abort()}catch(e){}   // atka hua session fresh karo
+  setTimeout(()=>listen(true),400)}
+ else listen(true);
 };
 // Mini Scrap: hamesha-upar chhoti window — YouTube tab par raho, yahan se bolo
 document.getElementById('pipBtn').onclick=async()=>{
@@ -365,36 +428,34 @@ document.getElementById('pipBtn').onclick=async()=>{
   reply('Mini window is Chrome me nahi hai. Chrome Extension ka side panel ya Desktop Always-ON chalao, wahan main hamesha sununga.');return}
  if(pipWin&&!pipWin.closed){pipWin.focus();return}
  try{pipWin=await documentPictureInPicture.requestWindow({width:340,height:250})}catch(e){return}
- const d=pipWin.document;d.title='Scrap — Hey Scrap';
+ const d=pipWin.document;d.title='Scrap — Scrap';
  d.body.innerHTML='<style>body{margin:0;font-family:system-ui,sans-serif;background:#0b1e3a;color:#eef3ff;padding:16px;text-align:center}button{padding:12px 16px;border:0;border-radius:12px;background:#f5b301;color:#111;font-weight:700;cursor:pointer;margin:4px}button.g{background:#162f5e;color:#eef3ff;border:1px solid #274a86}small{color:#b9c8e8}</style>'
  +'<b>SCRAP ROBOT</b><p id="st"></p>'
  +'<button id="talk">🎙 Talk</button><button class="g" id="wk"></button>'
- +'<p><small>YouTube tab par raho — yeh window upar rahegi. Bolo "Hey Scrap", phir command.</small></p>';
+ +'<p><small>YouTube tab par raho — yeh window upar rahegi. Bolo "Scrap", phir command.</small></p>';
  pipStatus=d.getElementById('st');
  const wk=d.getElementById('wk');
- const sync=()=>{wk.textContent='👂 Hey Scrap: '+(wake?'ON':'OFF');
-  setStatus(wake?'👂 Sun raha hoon — kabhi bhi bolo "Hey Scrap", phir command.':'Talk dabao ya Hey Scrap ON karo.')};
- wk.onclick=()=>{setWake(!wake,true);sync()};
- d.getElementById('talk').onclick=()=>{followUntil=Date.now()+20000;
-  if(SR&&!wake)setWake(true,true);else if(!recActive)listen(true,pipWin);sync()};
+ const sync=()=>{wk.textContent='👂 Scrap: '+(wake?'ON':'OFF');
+  setStatus(wake?'👂 Sun raha hoon — bolo Scrap, phir command.':'Talk dabao ya Scrap ON karo.')};
+ wk.onclick=async()=>{if(!wake&&!micOk&&!(await ensureMic()))return;setWake(!wake,true);sync()};
+ d.getElementById('talk').onclick=async()=>{if(!micOk&&!(await ensureMic()))return;
+  if(!wake)setWake(true,true);else if(!recActive)listen(true,pipWin);sync()};
  pipWin.addEventListener('pagehide',()=>{pipWin=null;pipStatus=null;
-  if(wake&&!recActive)setTimeout(()=>listen(true),400)});
+  if(wake&&micOk&&!recActive)setTimeout(()=>listen(true),400)});
  sync();
  if(wake&&recActive&&rec)try{rec.stop()}catch(e){} // onend Mini window se restart karega
- else if(wake&&!recActive)listen(true,pipWin);
+ else if(wake&&micOk&&!recActive)listen(true,pipWin);
 };
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&wake&&!(pipWin&&!pipWin.closed))
   setStatus('Tab background me hai — Mini Scrap kholo ya is tab par wapas aao, main phir sununga.');
- else if(!document.hidden&&wake&&!recActive)setTimeout(()=>listen(true),400);
+ else if(!document.hidden&&wake&&micOk&&!recActive)setTimeout(()=>listen(true),400);
 });
-window.addEventListener('focus',()=>{if(wake&&!recActive&&!document.hidden)setTimeout(()=>listen(true),300)});
-window.addEventListener('pageshow',()=>{if(wake&&!recActive)setTimeout(()=>listen(true),300)});
+window.addEventListener('focus',()=>{if(wake&&micOk&&!recActive&&!document.hidden)setTimeout(()=>listen(true),300)});
+window.addEventListener('pageshow',()=>{if(wake&&micOk&&!recActive)setTimeout(()=>listen(true),300)});
 wakeLabel();
-if(wake){setStatus('👂 Hey Scrap ON hai — ek baar kahin click karo ya Talk dabao, main sunna shuru kar dunga.');
- const kick=()=>{errCount=0;if(wake&&!recActive)listen(true);
-  document.removeEventListener('pointerdown',kick);document.removeEventListener('keydown',kick)};
- document.addEventListener('pointerdown',kick);document.addEventListener('keydown',kick)}
+if(wake)setStatus('👂 Scrap ON hai — ek baar 🎙 Talk dabao (mic permission ke liye), phir har command se pehle bolo Scrap.');
+if(store.get('scrapMic')==='ok')micMsg('Mic pehle mil chuka hai — Talk dabate hi sunna shuru hoga.');
 // Key
 const keyState=document.getElementById('keyState');
 function showKey(){keyState.textContent=store.get('scrapGroqKey')?'✅ AI brain connected (key sirf is browser me hai)':'AI brain abhi off hai — commands phir bhi chalte hain.'}
@@ -418,10 +479,10 @@ awakeBtn.onclick=async()=>{
  try{wakeLock=await navigator.wakeLock.request('screen');
  awakeBtn.textContent='🔆 Screen ON rakho: ON';
  wakeLock.addEventListener('release',()=>{wakeLock=null;awakeBtn.textContent='🔆 Screen ON rakho: OFF'});
- reply('Screen ON rahegi. Hey Scrap wake mode bhi ON kar lo, phir bina chhuye bolo.');
+ reply('Screen ON rahegi. Scrap wake mode bhi ON kar lo, phir bina chhuye bolo.');
  }catch(e){reply('Is browser me screen-awake nahi hai — Chrome try karo.')}
 };
-add('Namaste. Main Scrap Robot hoon — 2022 me bana tha, ab voice agent ban gaya hu. Talk dabao, phir kabhi bhi bolo "Hey Scrap" — YouTube khulne ke baad bhi main sununga.');
+add('Namaste. Main Scrap Robot hoon — 2022 me bana tha, ab voice agent ban gaya hu. Pehle 🎤 Mic Permission dabao, phir har command se pehle bolo "Scrap" — jaise Scrap, YouTube kholo.');
 </script>
 </body>
 </html>

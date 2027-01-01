@@ -40,7 +40,7 @@ ke bina nahi.
    download karke extract karo → `chrome://extensions` → **Developer mode**
    ON → **Load unpacked** → `extension` folder chuno. Scrap Chrome ke
    **side panel** me rahega (toolbar icon ya **Alt+S**); tab badalne par
-   bhi "Hey Scrap" sunega, right-click → *"Scrap se poochho"*, aur
+   bhi "Scrap" sunega, right-click → *"Scrap se poochho"*, aur
    "📄 Yeh page samjhao" bhi hai. (Web Store par abhi nahi hai.)
 3. **Desktop App:** [`downloads/scrap-robot-desktop.zip`](downloads/scrap-robot-desktop.zip)
    — asli Jarvis mode + Always-ON background (neeche dekho).
@@ -66,7 +66,7 @@ Windows: double-click `START-SCRAP.bat` · Mac/Linux: `./start-scrap.sh`
 ```bash
 python scrap_jarvis.py --always-on   # EK BAAR ON = hamesha ON (neeche dekho)
 python scrap_jarvis.py --background              # sirf background me chalao
-python scrap_jarvis.py --background --wake-listen # + hamesha "Hey Scrap" suno (mic)
+python scrap_jarvis.py --background --wake-listen # + hamesha "Scrap" suno (mic)
 python scrap_jarvis.py --status                   # chal raha hai ya nahi
 python scrap_jarvis.py --stop                     # band karo
 python scrap_jarvis.py --restart
@@ -75,9 +75,9 @@ python scrap_jarvis.py --uninstall-autostart
 python scrap_jarvis.py --tray                     # system-tray icon (pip install pystray)
 ```
 ### Always-ON mode (ek baar ON, phir hamesha ON)
-`--always-on` chalate hi Scrap: background me chalega, "Hey Scrap" sunega, **crash ya band ho jaye toh supervisor khud restart karega**, aur **laptop on/login par khud start** hoga. Terminal/tab band karne se kuch nahi hoga.
+`--always-on` chalate hi Scrap: background me chalega, "Scrap" sunega, **crash ya band ho jaye toh supervisor khud restart karega**, aur **laptop on/login par khud start** hoga. Terminal/tab band karne se kuch nahi hoga.
 Band sirf tab hoga jab tum band karoge: `python scrap_jarvis.py --stop` ya `STOP-SCRAP.bat` / `./stop-scrap.sh` (login autostart bhi hat jayega). Status: `--status` me `always-on: True` dikhega.
-**"Hey Scrap" kabhi bhi, Siri ki tarah:** Talk ek baar dabate hi wake ON ho jata hai aur ON rehta hai. YouTube khulne ke baad bhi Scrap sunta rahega — web app me site alag popup window me khulti hai, extension panel tab badalne par bhi saath rehta hai, aur 20 second tak agla command bina wake word ke bhi chalta hai. YouTube tab par hi rehna hai toh web app me **🪟 Mini Scrap** dabao (hamesha-upar chhoti window). Browser mic rule: web tab bilkul band = mic band, isliye sach-much background Desktop Always-ON hi hai.
+**"Scrap" kabhi bhi, Siri ki tarah:** Talk ek baar dabate hi wake ON ho jata hai aur ON rehta hai. YouTube khulne ke baad bhi Scrap sunta rahega — web app me site alag popup window me khulti hai, extension panel tab badalne par bhi saath rehta hai, **Scrap sirf "Scrap" par jagega** — har command se pehle bolo "Scrap, …" (khaali "Scrap" ke baad ek command bina wake word chalega). YouTube tab par hi rehna hai toh web app me **🪟 Mini Scrap** dabao (hamesha-upar chhoti window). Browser mic rule: web tab bilkul band = mic band, isliye sach-much background Desktop Always-ON hi hai.
 
 Windows: `START-SCRAP-BACKGROUND.bat` / `STOP-SCRAP.bat` · Mac/Linux: `./start-background.sh` / `./stop-scrap.sh`
 PID + log: `~/.scrap-robot/` · Ek hi Scrap chalega — dusra start nahi hoga.
@@ -91,7 +91,7 @@ desktop\build-app.bat      :: creates dist\ScrapRobot.exe
 ```
 
 ### What desktop Scrap can do
-- 🎙 "Hey Scrap, VS Code kholo" — wake word + voice (Chrome mic)
+- 🎙 "Scrap, VS Code kholo" — wake word + voice (Chrome mic)
 - 🖥 Open apps: VS Code, Spotify, Chrome, Word, Excel, Terminal…
 - 🌐 Websites + search: YouTube, GitHub, LinkedIn, Gmail…
 - 📁 Edit project files by voice — *"game.html ka colour red se blue kar do"*
@@ -138,3 +138,10 @@ cd desktop && python test_scrap_jarvis.py
 Comment what you liked and your suggestions — **let's build together.** 🤝
 
 📞 +91 9031303022 · Worldwide Excellence Bridge, Bagalagunte, Bengaluru
+
+## 🎤 Mic permission nahi mil rahi?
+
+1. Scrap ko **seedha Google Chrome** me kholo — kisi app ke andar (in-app browser/frame) mic block hota hai, site setting ON hone par bhi.
+2. Page par **🎤 Mic Permission / Test** dabao — yahi button sach me permission maangta hai. Site setting me pehle se Allow hai toh prompt nahi aayega, seedha "Mic mil gaya" dikhega.
+3. Phir bhi nahi ho toh laptop ki **system mic setting** me Chrome ON karo — Windows: Settings → Privacy → Microphone; Mac: System Settings → Privacy & Security → Microphone.
+4. Brave/Firefox/in-app browser me voice recognition band hota hai — Chrome use karo. Type karke command har jagah chalega.

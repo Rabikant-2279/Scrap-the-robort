@@ -1,4 +1,4 @@
-const C='scrap-v13';
+const C='scrap-v15';
 self.addEventListener('install',e=>{self.skipWaiting();
  e.waitUntil(caches.open(C).then(c=>Promise.allSettled(
   ['.','index.html','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png']
