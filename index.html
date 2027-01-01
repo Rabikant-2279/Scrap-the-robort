@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrap Robot — Voice Agent</title>
+<meta name="description" content="Scrap Robot: bolo, aur kaam ho jayega. Voice-controlled AI agent by Rabikant Chaudhary, Worldwide Excellence Bridge.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<meta name="theme-color" content="#0b1e3a">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#0b1e3a;color:#eef3ff}
+header{padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #f5b301;flex-wrap:wrap;gap:8px}
+header b{font-size:20px}header span{color:#f5b301}.sub{font-size:12px;color:#b9c8e8}
+main{max-width:860px;margin:auto;padding:20px}
+.robot{width:150px;height:130px;margin:10px auto;background:#132c54;border:3px solid #f5b301;border-radius:28px;position:relative}
+.eye{width:26px;height:26px;background:#7ee2ff;border-radius:50%;position:absolute;top:38px;animation:blink 4s infinite}
+.eye.l{left:34px}.eye.r{right:34px}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.mouth{width:56px;height:10px;background:#f5b301;border-radius:6px;position:absolute;bottom:30px;left:50%;transform:translateX(-50%);transition:.15s}
+.speaking .mouth{height:26px}.listening{box-shadow:0 0 0 8px rgba(126,226,255,.25)}
+h1{text-align:center;margin:6px 0 2px;font-size:clamp(26px,6vw,42px)}h1 span{color:#f5b301}
+.tag{text-align:center;color:#b9c8e8;margin:0 0 16px}
+#log{background:#0e2650;border:1px solid #274a86;border-radius:14px;padding:14px;height:300px;overflow:auto}
+.msg{margin:8px 0;padding:10px 12px;border-radius:12px;max-width:88%;line-height:1.45}
+.me{background:#1d4ed8;margin-left:auto}.scrap{background:#162f5e;border:1px solid #274a86}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+input[type=text]{flex:1;min-width:180px;padding:13px;border-radius:12px;border:1px solid #274a86;background:#0e2650;color:#fff;font-size:16px}
+button{padding:13px 18px;border:0;border-radius:12px;background:#f5b301;color:#111;font-weight:700;cursor:pointer;font-size:15px}
+button.ghost{background:#162f5e;color:#eef3ff;border:1px solid #274a86}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{background:#162f5e;border:1px solid #274a86;color:#dbe7ff;padding:8px 12px;border-radius:999px;cursor:pointer;font-size:13px}
+.card{background:#0e2650;border:1px solid #274a86;border-radius:14px;padding:16px;margin-top:16px;line-height:1.55}
+.card h3{margin:0 0 8px;color:#f5b301}small{color:#b9c8e8}
+#installBtn{display:none}
+</style>
+</head>
+<body>
+<header><div><b>SCRAP <span>ROBOT</span></b><div class="sub">Voice Agent · Worldwide Excellence Bridge</div></div>
+<button id="installBtn">📲 Install App</button></header>
+<main>
+<div class="robot" id="robot"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>
+<h1>Bolo. <span>Ho jayega.</span></h1>
+<p class="tag">Hey Scrap — websites kholo, search karo, note banao, sawaal poochho. Type ya bolke.</p>
+<div id="log"></div>
+<div class="row">
+<button id="talkBtn">🎙 Talk</button>
+<input type="text" id="inp" placeholder='Bolo ya likho: "YouTube kholo"'>
+<button id="sendBtn">Send</button>
+<button class="ghost" id="wakeBtn">👂 Hey Scrap: OFF</button>
+</div>
+<div class="chips" id="chips"></div>
+
+<div class="card"><h3>🧠 Real AI brain (optional, free)</h3>
+<p>Apni free Groq API key yahan daalo — key <b>sirf tumhare browser me</b> save hogi, kahin upload nahi hogi. Phir Scrap har sawaal ka real AI jawab dega. Bina key ke bhi commands chalte hain.</p>
+<div class="row"><input type="text" id="keyInp" placeholder="Groq API key (gsk_...)"><button id="keyBtn">Save Key</button><button class="ghost" id="keyDel">Remove</button></div>
+<small id="keyState"></small></div>
+
+<div class="card"><h3>🖥 Real computer control chahiye?</h3>
+<p>Web app browser ke andar rehta hai — apps kholna, file edit, screen click ke liye <b>Scrap Desktop App</b> chalao (repo ke <code>desktop/</code> folder me hai). Wahi asli Jarvis mode hai.</p></div>
+<p style="text-align:center"><small>Built by Rabikant Chaudhary · Founder, Worldwide Excellence Bridge, Bengaluru · +91 9031303022</small></p>
+</main>
+<script>
+const log=document.getElementById('log'),inp=document.getElementById('inp'),robot=document.getElementById('robot');
+function add(t,who){const d=document.createElement('div');d.className='msg '+(who||'scrap');d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function speak(t){try{robot.classList.add('speaking');const u=new SpeechSynthesisUtterance(t);u.lang=/[\u0900-\u097F]/.test(t)?'hi-IN':'en-IN';u.onend=()=>robot.classList.remove('speaking');speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function reply(t){add(t);speak(t)}
+const SITES={youtube:'https://www.youtube.com',spotify:'https://open.spotify.com',github:'https://github.com',linkedin:'https://www.linkedin.com',gmail:'https://mail.google.com',whatsapp:'https://web.whatsapp.com',google:'https://www.google.com','vs code':'https://vscode.dev',vscode:'https://vscode.dev',instagram:'https://www.instagram.com',chatgpt:'https://chatgpt.com'};
+let notes=JSON.parse(localStorage.getItem('scrapNotes')||'[]');
+async function brain(q){
+ const key=localStorage.getItem('scrapGroqKey');if(!key)return null;
+ const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:'openai/gpt-oss-20b',messages:[{role:'system',content:'You are Scrap Robot, a friendly voice agent by Rabikant Chaudhary (Worldwide Excellence Bridge, Bengaluru). Reply short, easy Hinglish/English, spoken style. Never ask for OTP/password/payment.'},{role:'user',content:q}],max_tokens:300})});
+ if(!r.ok)throw new Error('brain '+r.status);
+ const j=await r.json();return j.choices[0].message.content.trim();
+}
+async function handle(raw){
+ const q=raw.trim();if(!q)return;add(q,'me');inp.value='';
+ const s=q.toLowerCase();
+ if(/(otp|password|payment|delete|shutdown)/.test(s))return reply('Yeh main nahi karunga bro — safety first. Kuch aur bolo.');
+ for(const name in SITES){if(s.includes(name)&&(s.includes('kholo')||s.includes('open')||s.includes('chalao'))){window.open(SITES[name],'_blank');return reply(name+' khol diya bro.')}}
+ if(s.startsWith('search ')||s.includes('search karo')){const t=q.replace(/search( karo)?/i,'').trim();window.open('https://www.google.com/search?q='+encodeURIComponent(t),'_blank');return reply('Search kar diya: '+t)}
+ if(s.includes('time')||s.includes('samay'))return reply('Abhi time hai '+new Date().toLocaleTimeString('en-IN'));
+ if(s.includes('date')||s.includes('tarikh'))return reply('Aaj hai '+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+ if(s.startsWith('note ')||s.includes('note kar')){const n=q.replace(/note( kar( do| lo)?)?/i,'').trim();if(n){notes.push(n);localStorage.setItem('scrapNotes',JSON.stringify(notes));return reply('Note kar liya: '+n)}}
+ if(s.includes('notes dikhao')||s.includes('mere notes'))return reply(notes.length?('Tumhare notes: '+notes.join(' | ')):'Abhi koi note nahi hai bro.');
+ const math=s.match(/([\d.]+)\s*([+\-*/x])\s*([\d.]+)/);
+ if(math){const a=+math[1],b=+math[3],op=math[2];const v=op=='+'?a+b:op=='-'?a-b:op=='/'?a/b:a*b;return reply(a+' '+op+' '+b+' = '+v)}
+ if(s.includes('wikipedia')||s.startsWith('wiki ')){const t=q.replace(/wikipedia|wiki/i,'').trim();
+   try{const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t));const j=await r.json();return reply(j.extract||'Woh topic nahi mila bro.')}catch(e){return reply('Wikipedia se jawab nahi aaya bro.')}}
+ try{const b=await brain(q);if(b)return reply(b)}catch(e){return reply('AI brain se jawab nahi aaya — key check karo, ya command bolo jaise "YouTube kholo".')}
+ reply('Samjha bro. Bina AI key ke main commands chala sakta hu — "YouTube kholo", "Search Python tutorial", "Note kar lo class 7 baje", "45 x 6". Real jawab ke liye neeche free Groq key daalo.');
+}
+document.getElementById('sendBtn').onclick=()=>handle(inp.value);
+inp.addEventListener('keydown',e=>{if(e.key==='Enter')handle(inp.value)});
+['YouTube kholo','Search Python tutorial','Time kya hai','Note kar lo kal class 7 baje','Mere notes dikhao','Wikipedia Artificial Intelligence'].forEach(c=>{
+ const el=document.createElement('span');el.className='chip';el.textContent=c;el.onclick=()=>handle(c);document.getElementById('chips').appendChild(el)});
+// Voice
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,wake=false;
+function listen(forWake){
+ if(!SR){reply('Is browser me mic nahi hai bro — Chrome use karo, ya type karo.');return}
+ rec=new SR();rec.lang='en-IN';rec.interimResults=false;
+ robot.classList.add('listening');
+ rec.onresult=e=>{const t=e.results[0][0].transcript;
+   if(forWake){if(/hey scrap|scrap/i.test(t)){const cmd=t.replace(/.*scrap/i,'').trim();cmd?handle(cmd):reply('Han bro, bolo?')} }
+   else handle(t)};
+ rec.onend=()=>{robot.classList.remove('listening');if(wake)setTimeout(()=>listen(true),400)};
+ rec.onerror=()=>robot.classList.remove('listening');
+ try{rec.start()}catch(e){}
+}
+document.getElementById('talkBtn').onclick=()=>listen(false);
+const wakeBtn=document.getElementById('wakeBtn');
+wakeBtn.onclick=()=>{wake=!wake;wakeBtn.textContent='👂 Hey Scrap: '+(wake?'ON':'OFF');if(wake){reply('Wake mode ON. Bolo: Hey Scrap, YouTube kholo');listen(true)}else if(rec)rec.stop()};
+// Key
+const keyState=document.getElementById('keyState');
+function showKey(){keyState.textContent=localStorage.getItem('scrapGroqKey')?'✅ AI brain connected (key sirf is browser me hai)':'AI brain abhi off hai — commands phir bhi chalte hain.'}
+document.getElementById('keyBtn').onclick=()=>{const v=document.getElementById('keyInp').value.trim();if(v){localStorage.setItem('scrapGroqKey',v);document.getElementById('keyInp').value='';showKey();reply('AI brain jud gaya bro. Ab kuch bhi poochho.')}};
+document.getElementById('keyDel').onclick=()=>{localStorage.removeItem('scrapGroqKey');showKey();reply('Key hata di bro.')};
+showKey();
+// PWA install
+let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('installBtn').style.display='block'});
+document.getElementById('installBtn').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+add('Namaste bro! Main Scrap Robot hu — 2022 me bana tha, ab voice agent ban gaya hu. Bolo: "YouTube kholo" ya Talk dabake bolo.');
+</script>
+</body>
+</html>

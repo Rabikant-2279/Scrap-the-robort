@@ -1,25 +1,73 @@
-# Scrap-the-robort
+# Scrap Robot 🤖 — Voice Agent
 
-Have you ever wondered how cool it would be to have your own A.I. assistant ?
-Imagine how easier it would be to send emails without typing a single word, doing Wikipedia searches without opening web browsers,
-and performing many other daily tasks like playing music with the help of a single voice command.
-In this project, I will teach you how you can make your personal A.I. assistant using Python. 
+**Bolo. Ho jayega.**
 
-What can this A.I. assistant do for you ?
+Scrap started in **2022** as my personal Python voice assistant. Now he has grown
+into a voice-controlled AI agent — you speak naturally, Scrap does the work.
 
-- It can send emails on your behalf.
-- It can play music for you.
-- It can do Wikipedia searches for you.
-- It is capable of opening websites like Google, Youtube, etc., in a web browser.
-- It is capable of opening your code editor or IDE with a single voice command.
-- Enough talks! Let's start building our own S.C.R.A.P.
+Built by **Rabikant Chaudhary**, Founder of
+[Worldwide Excellence Bridge](https://www.worldwideexcellencebridge.me/courses),
+Bengaluru.
 
-To run this project you have to import some module listed below or have to install modules using pip install in your command/terminal.
+## 🌐 Web App (try it now)
+Open the live page, tap **Talk**, and say *"YouTube kholo"*.
+- Voice + text, Hinglish / English
+- Open websites, search, notes, time, maths, Wikipedia
+- **Installable** — "Install App" button adds Scrap to your phone/laptop like a real app (PWA)
+- Optional real AI brain: paste your own free Groq API key — it stays only in your browser
 
-import pyttsx3 #pip install pyttsx3
-import speech_recognition as sr #pip install speechRecognition
-import datetime
-import wikipedia #pip install wikipedia
-import webbrowser
-import os
-import smtplib
+> The web app lives inside the browser, so it cannot open desktop apps or click
+> your screen. For that, run the Desktop App below.
+
+## 🖥 Desktop App (real Jarvis mode)
+This is the real computer-control version. It runs **on your own laptop**:
+
+```bash
+cd desktop
+python scrap_jarvis.py --dry-run   # safe demo first — touches nothing
+python scrap_jarvis.py             # real mode -> http://127.0.0.1:8790
+```
+Windows: double-click `START-SCRAP.bat` · Mac/Linux: `./start-scrap.sh`
+
+**Make a real installable app (.exe):**
+```bat
+desktop\build-app.bat      :: creates dist\ScrapRobot.exe
+```
+
+### What desktop Scrap can do
+- 🎙 "Hey Scrap, VS Code kholo" — wake word + voice (Chrome mic)
+- 🖥 Open apps: VS Code, Spotify, Chrome, Word, Excel, Terminal…
+- 🌐 Websites + search: YouTube, GitHub, LinkedIn, Gmail…
+- 📁 Edit project files by voice — *"game.html ka colour red se blue kar do"*
+  (asks first, keeps a backup)
+- 👀 Screen click: *"Screen par Play button dabao"* — Scrap finds the button,
+  shows a red marker, and clicks **only after you say Haan**. Never blind.
+- 🖱 Scroll, keys, drag · 📸 screenshot · 📝 notes · 🧠 Groq AI brain for complex commands
+
+### Safety (Jarvis with brakes)
+- 🟢 Auto: open apps/sites, search, read files, screenshot, notes
+- 🟡 Confirm first: file edits, commands, typing, mouse clicks
+- 🔴 Refused: delete, shutdown, payments, passwords/OTP, arbitrary shell
+- File access only inside your chosen workspace folder
+- Server only on `127.0.0.1` (your laptop). API key only in an environment
+  variable — never in code.
+
+Full brain (free Groq key):
+```powershell
+$env:GROQ_API_KEY = "<your-free-groq-key>"
+python scrap_jarvis.py --workspace "D:\MyProject"
+```
+
+## Test
+```bash
+cd desktop && python test_scrap_jarvis.py
+```
+
+## Roadmap
+- [ ] Multi-step agent loop (click → see screen → next step)
+- [ ] Phone control
+- [ ] Scrap inside AI Study Guide as a voice helper
+
+Comment what you liked and your suggestions — **let's build together.** 🤝
+
+📞 +91 9031303022 · Worldwide Excellence Bridge, Bagalagunte, Bengaluru
