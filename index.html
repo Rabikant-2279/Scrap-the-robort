@@ -75,14 +75,27 @@ function speak(t,clip){try{robot.classList.add('speaking');
   clipAudio.onended=()=>robot.classList.remove('speaking');
   clipAudio.onerror=()=>speak(t);
   clipAudio.play().catch(()=>speak(t));return}
- const u=new SpeechSynthesisUtterance(t);u.lang=/[\u0900-\u097F]/.test(t)?'hi-IN':'en-IN';u.rate=0.98;u.pitch=1.0;
- u.onend=()=>robot.classList.remove('speaking');speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+ // Humanized fallback: Indian voice, sentence-by-sentence with natural
+ // pauses, pronunciation fixes for TTS only (display text unchanged).
+ const spoken=t.replace(/https?:\/\/\S+/g,'link').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'')
+  .replace(/\bRavi\b/g,'Raavi').replace(/\bScrap\b/g,'Scrap')
+  .replace(/\bAI\b/g,'A I').replace(/\s+/g,' ').trim();
+ const parts=spoken.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[spoken];
+ const voices=speechSynthesis.getVoices();
+ const pick=voices.find(v=>/hi[-_]IN/i.test(v.lang)&&/female|google/i.test(v.name))
+  ||voices.find(v=>/en[-_]IN/i.test(v.lang))||voices.find(v=>/hi[-_]IN/i.test(v.lang));
+ speechSynthesis.cancel();
+ parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p.trim());
+  u.lang=/[\u0900-\u097F]/.test(p)?'hi-IN':'en-IN';if(pick)u.voice=pick;
+  u.rate=0.96;u.pitch=p.trim().endsWith('?')?1.08:1.02;
+  if(i===parts.length-1)u.onend=()=>robot.classList.remove('speaking');
+  speechSynthesis.speak(u)})}catch(e){}}
 function reply(t,clip){add(t);speak(t,clip)}
 const SITES={youtube:'https://www.youtube.com',spotify:'https://open.spotify.com',github:'https://github.com',linkedin:'https://www.linkedin.com',gmail:'https://mail.google.com',whatsapp:'https://web.whatsapp.com',google:'https://www.google.com','vs code':'https://vscode.dev',vscode:'https://vscode.dev',instagram:'https://www.instagram.com',chatgpt:'https://chatgpt.com'};
 let notes=JSON.parse(localStorage.getItem('scrapNotes')||'[]');
 async function brain(q){
  const key=localStorage.getItem('scrapGroqKey');if(!key)return null;
- const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:'openai/gpt-oss-20b',messages:[{role:'system',content:'You are Scrap Robot, a friendly voice agent by Rabikant Chaudhary (Worldwide Excellence Bridge, Bengaluru). Reply short, easy Hinglish/English, spoken style. Never ask for OTP/password/payment.'},{role:'user',content:q}],max_tokens:300})});
+ const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:'openai/gpt-oss-20b',messages:[{role:'system',content:'You are Scrap Robot, a friendly voice agent by Rabikant Chaudhary (Worldwide Excellence Bridge, Bengaluru). Reply like a real person talking: short, warm Hinglish (mix Hindi words in Roman script with easy English), contractions, one idea per sentence, natural pauses with commas and full stops. Say bro sometimes, not every line. Write numbers as words when speaking them. Avoid lists, symbols, and long sentences because your reply is spoken aloud. Never ask for OTP/password/payment.'},{role:'user',content:q}],max_tokens:300})});
  if(!r.ok)throw new Error('brain '+r.status);
  const j=await r.json();return j.choices[0].message.content.trim();
 }
