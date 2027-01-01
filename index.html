@@ -59,7 +59,7 @@ button.ghost{background:#162f5e;color:#eef3ff;border:1px solid #274a86}
 <div class="card"><h3>🌙 Background me chalega?</h3>
 <p>Sach baat yeh hai: <b>web app tab band karne par mic band ho jata hai</b> — yeh browser ka safety rule hai, koi website isse nahi tod sakti. Tab khula rakho toh "Hey Scrap" wake mode chalega. Screen band na ho, iske liye:</p>
 <div class="row"><button class="ghost" id="awakeBtn">🔆 Screen ON rakho: OFF</button></div>
-<p><small>Sach-much ka background (terminal/tab band, phir bhi Scrap sune aur kaam kare) <b>Desktop App</b> me hai: <code>python scrap_jarvis.py --background --wake-listen</code> — laptop on hote hi khud start ke liye <code>--install-autostart</code>.</small></p></div>
+<p><small>Sach-much ka background (terminal/tab band, phir bhi Scrap sune aur kaam kare) <b>Desktop App</b> me hai: <code>python scrap_jarvis.py --always-on</code> — <b>ek baar ON, phir hamesha ON</b>: background me sunega, crash ya laptop restart par khud wapas chalega. Band sirf <code>--stop</code> / STOP-SCRAP se hoga.</small></p></div>
 
 <div class="card"><h3>🖥 Real computer control chahiye?</h3>
 <p>Web app browser ke andar rehta hai — apps kholna, file edit, screen click ke liye <b>Scrap Desktop App</b> chalao (repo ke <code>desktop/</code> folder me hai). Wahi asli Jarvis mode hai.</p></div>
@@ -116,7 +116,7 @@ inp.addEventListener('keydown',e=>{if(e.key==='Enter')handle(inp.value)});
 ['YouTube kholo','Search Python tutorial','Time kya hai','Note kar lo kal class 7 baje','Mere notes dikhao','Wikipedia Artificial Intelligence'].forEach(c=>{
  const el=document.createElement('span');el.className='chip';el.textContent=c;el.onclick=()=>handle(c);document.getElementById('chips').appendChild(el)});
 // Voice
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,wake=false;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,wake=localStorage.getItem('scrapWake')==='on';
 function listen(forWake){
  if(!SR){reply('Is browser me mic nahi hai — Chrome use karo, ya type karo.');return}
  rec=new SR();rec.lang='en-IN';rec.interimResults=false;
@@ -130,7 +130,9 @@ function listen(forWake){
 }
 document.getElementById('talkBtn').onclick=()=>listen(false);
 const wakeBtn=document.getElementById('wakeBtn');
-wakeBtn.onclick=()=>{wake=!wake;wakeBtn.textContent='👂 Hey Scrap: '+(wake?'ON':'OFF');if(wake){reply('Wake mode ON. Bolo: Hey Scrap, YouTube kholo');listen(true)}else if(rec)rec.stop()};
+function setWake(on,quiet){wake=on;localStorage.setItem('scrapWake',on?'on':'off');wakeBtn.textContent='👂 Hey Scrap: '+(on?'ON':'OFF');if(on){if(!quiet)reply('Wake mode ON — ab yeh ON hi rahega, page dobara khulne par bhi. Bolo: Hey Scrap, YouTube kholo. Band karne ke liye yahi button dabao.');listen(true)}else if(rec)rec.stop()}
+wakeBtn.onclick=()=>setWake(!wake);
+if(wake)setWake(true,true); // pehle ON tha toh khud resume (mic permission chahiye hoga)
 // Key
 const keyState=document.getElementById('keyState');
 function showKey(){keyState.textContent=localStorage.getItem('scrapGroqKey')?'✅ AI brain connected (key sirf is browser me hai)':'AI brain abhi off hai — commands phir bhi chalte hain.'}
@@ -164,7 +166,8 @@ awakeBtn.onclick=async()=>{
  }catch(e){reply('Is browser me screen-awake nahi hai — Chrome try karo.')}
 };
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden&&wake)add('Tab background me gaya — browser mic rok dega. Wapas aao toh Hey Scrap phir chalega. Sach-much background ke liye Desktop App chalao.');
+ if(document.hidden&&wake)add('Tab background me gaya — browser mic rok dega. Wapas aate hi Hey Scrap khud resume ho jayega. Sach-much background ke liye Desktop App --always-on chalao.');
+ else if(!document.hidden&&wake)setTimeout(()=>listen(true),400);
 });
 add('Namaste. Main Scrap Robot hoon — 2022 me bana tha, ab voice agent ban gaya hu. Bolo: "YouTube kholo" ya Talk dabake bolo.');
 </script>

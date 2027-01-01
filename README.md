@@ -32,7 +32,8 @@ Windows: double-click `START-SCRAP.bat` · Mac/Linux: `./start-scrap.sh`
 
 ### 🌙 Background mode — terminal band, Scrap chalta rahega
 ```bash
-python scrap_jarvis.py --background              # background me chalao
+python scrap_jarvis.py --always-on   # EK BAAR ON = hamesha ON (neeche dekho)
+python scrap_jarvis.py --background              # sirf background me chalao
 python scrap_jarvis.py --background --wake-listen # + hamesha "Hey Scrap" suno (mic)
 python scrap_jarvis.py --status                   # chal raha hai ya nahi
 python scrap_jarvis.py --stop                     # band karo
@@ -41,6 +42,11 @@ python scrap_jarvis.py --install-autostart        # laptop on/login = Scrap khud
 python scrap_jarvis.py --uninstall-autostart
 python scrap_jarvis.py --tray                     # system-tray icon (pip install pystray)
 ```
+### Always-ON mode (ek baar ON, phir hamesha ON)
+`--always-on` chalate hi Scrap: background me chalega, "Hey Scrap" sunega, **crash ya band ho jaye toh supervisor khud restart karega**, aur **laptop on/login par khud start** hoga. Terminal/tab band karne se kuch nahi hoga.
+Band sirf tab hoga jab tum band karoge: `python scrap_jarvis.py --stop` ya `STOP-SCRAP.bat` / `./stop-scrap.sh` (login autostart bhi hat jayega). Status: `--status` me `always-on: True` dikhega.
+Web app me "Hey Scrap" ON karne par woh setting yaad rehti hai — page dobara khulne/tab par wapas aane par wake mode khud resume hota hai (browser mic rule: tab bilkul band = mic band, isliye sach-much background Desktop Always-ON hi hai).
+
 Windows: `START-SCRAP-BACKGROUND.bat` / `STOP-SCRAP.bat` · Mac/Linux: `./start-background.sh` / `./stop-scrap.sh`
 PID + log: `~/.scrap-robot/` · Ek hi Scrap chalega — dusra start nahi hoga.
 Confirm-wale (yellow) kaam background voice se auto nahi hote; page khol ke Haan dabana hoga.
