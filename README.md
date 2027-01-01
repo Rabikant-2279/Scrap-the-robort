@@ -12,7 +12,7 @@ Bengaluru.
 ## 🌐 Web App (try it now)
 Open the live page, tap **Talk**, and say *"YouTube kholo"*.
 - Voice + text, Hinglish / English
-- 🎤 **Ravi sir ki awaaz** — Scrap ki apni lines (greeting, "Bolo bro, I'm listening", "Done bro, all set", "It's open, bro", "Safety first") Ravi ke cloned voice me bolti hain. Web app me 🎤 Ravi Voice ON/OFF button hai; desktop me band karne ke liye `SCRAP_RAVI_VOICE=off`. Lambe AI jawab abhi browser/system voice me hain — realtime cloned-voice backend next step hai.
+- 🎤 **Ravi sir ki awaaz** — Scrap ki apni lines (greeting, "Bolo bro, main sun raha hoon", "Ho gaya bro, sab set hai", "It's open bro, check karo", "Safety first bro") Ravi ke cloned voice me bolti hain. Web app me 🎤 Ravi Voice ON/OFF button hai; desktop me band karne ke liye `SCRAP_RAVI_VOICE=off`. Lambe AI jawab abhi browser/system voice me hain — realtime cloned-voice backend next step hai.
 - Open websites, search, notes, time, maths, Wikipedia
 - **Installable** — "Install App" button adds Scrap to your phone/laptop like a real app (PWA)
 - Optional real AI brain: paste your own free Groq API key — it stays only in your browser
