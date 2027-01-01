@@ -20,7 +20,7 @@ Open the live page, tap **Talk**, and say *"YouTube kholo"*.
 > The web app lives inside the browser, so it cannot open desktop apps or click
 > your screen. For that, run the Desktop App below.
 
-## 📲 Download / Install — teen tareeke
+## 📲 Download / Install — chaar tareeke
 1. **App install (PWA):** live page par **Install App** button, ya Chrome
    menu (⋮) → *Install app / Add to Home screen*. Phone/laptop par real
    app ki tarah chalega.
@@ -32,6 +32,13 @@ Open the live page, tap **Talk**, and say *"YouTube kholo"*.
    "📄 Yeh page samjhao" bhi hai. (Web Store par abhi nahi hai.)
 3. **Desktop App:** [`downloads/scrap-robot-desktop.zip`](downloads/scrap-robot-desktop.zip)
    — asli Jarvis mode + Always-ON background (neeche dekho).
+4. **Software install (laptop):** [`downloads/scrap-robot-software.zip`](downloads/scrap-robot-software.zip)
+   — extract karke Windows par `INSTALL-WINDOWS.bat` double-click karo;
+   Desktop par Scrap Robot icon + Always-ON background + uninstaller lag
+   jayega. Mac `install-mac.command`, Linux `./install-linux.sh`.
+   Ek-file `ScrapRobot-Setup.exe` GitHub Actions workflow
+   (`.github/workflows/build-software.yml`) se banti hai aur tag release
+   par Releases page me jud jati hai. Detail: [`software/README.md`](software/README.md)
 
 ## 🖥 Desktop App (real Jarvis mode)
 This is the real computer-control version. It runs **on your own laptop**:
