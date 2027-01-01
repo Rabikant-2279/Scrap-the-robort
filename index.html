@@ -42,7 +42,7 @@ button.ghost{background:#162f5e;color:#eef3ff;border:1px solid #274a86}
 <p class="tag">Scrap — websites kholo, search karo, note banao, sawaal poochho. Type ya bolke.</p>
 <div id="log"></div>
 <div class="row">
-<button id="talkBtn">🎙 Talk</button>
+<button id="talkBtn">🎙 Talk — Scrap ON karo</button>
 <input type="text" id="inp" placeholder='Bolo ya likho: "YouTube kholo"'>
 <button id="sendBtn">Send</button>
 <button class="ghost" id="wakeBtn">👂 Scrap: OFF</button>
@@ -52,6 +52,8 @@ button.ghost{background:#162f5e;color:#eef3ff;border:1px solid #274a86}
 </div>
 <p class="tag" id="status">Pehle 🎤 Mic Permission dabao, phir har command se pehle bolo "Scrap".</p>
 <p class="tag" id="micState"></p>
+<p class="tag" id="heard" style="color:#7ee2ff;font-weight:700"></p>
+<div id="micLevelWrap" style="display:none;background:#162f5e;border:1px solid #274a86;border-radius:10px;padding:8px 12px;margin:6px 0"><small>🎤 Mic level — kuch bolo, bar hilna chahiye:</small><div style="height:14px;background:#0b1e3a;border-radius:7px;margin-top:6px;overflow:hidden"><div id="micLevel" style="height:100%;width:0%;background:#22c55e;transition:width .08s"></div></div></div>
 <div class="chips" id="chips"></div>
 
 <div class="card"><h3>🎙 Command se koi bhi kaam</h3>
@@ -83,7 +85,7 @@ button.ghost{background:#162f5e;color:#eef3ff;border:1px solid #274a86}
 <div class="card"><h3>🖥 Real computer control chahiye?</h3>
 <p>Web app browser ke andar rehta hai — apps kholna, file edit, screen click ke liye <b>Scrap Desktop App</b> chalao (repo ke <code>desktop/</code> folder me hai). Wahi asli Jarvis mode hai.</p>
 <p><small>🤖 <b>Multi-step agent (Desktop):</b> bolo <i>"Agent: YouTube kholo, search box par click karke Python tutorial type karo, phir Enter dabao"</i> — Scrap screen dekhega, ek step karega, phir screen dekh ke agla step khud decide karega. Har click/type se pehle marker ke saath Haan maangega; chaaho toh ek task ke sab steps pehle approve kar sakte ho. Step limit aur Rok do button hamesha hai.</small></p></div>
-<p style="text-align:center"><small>Built by Rabikant Chaudhary · Founder, Worldwide Excellence Bridge, Bengaluru · +91 9031303022</small></p>
+<p style="text-align:center"><small>Scrap v16 · mic fix · Built by Rabikant Chaudhary · Founder, Worldwide Excellence Bridge, Bengaluru · +91 9031303022</small></p>
 </main>
 <script>
 const log=document.getElementById('log'),inp=document.getElementById('inp'),robot=document.getElementById('robot');
@@ -95,6 +97,7 @@ let voiceOn=store.get('scrapVoice')!=='off';store.del('scrapRaviVoice');
 const voiceBtn=document.getElementById('voiceBtn');
 function showVoice(){voiceBtn.textContent='🔊 Voice: '+(voiceOn?'ON':'OFF')}
 function speak(t){try{if(!voiceOn)return;robot.classList.add('speaking');
+ try{if(recActive&&rec)rec.stop()}catch(e){} // apni awaaz khud na sune; onend speech ke baad restart karega
  // Humanized fallback: Indian voice, sentence-by-sentence with natural
  // pauses, pronunciation fixes for TTS only (display text unchanged).
  const spoken=t.replace(/https?:\/\/\S+/g,'link').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'')
@@ -308,7 +311,7 @@ function openSite(url,label){
 // setting me Allow hai toh prompt nahi aayega, seedha mic test pass hoga.
 const micBtn=document.getElementById('micBtn'),micState=document.getElementById('micState');
 function micMsg(t){micState.textContent=t}
-async function ensureMic(){
+async function ensureMic(testLevel){
  if(!window.isSecureContext){micMsg('❌ Mic sirf secure (https) page par chalta hai.');
   reply('Yeh page secure nahi hai, isliye mic nahi chalega. Scrap ka https wala link Chrome me kholo.');return false}
  if(window.top!==window.self){micMsg('❌ Scrap kisi app/frame ke andar khula hai — wahan mic block hota hai.');
@@ -330,6 +333,20 @@ async function ensureMic(){
  micMsg('🎤 Mic maang raha hoon… upar Allow dabao (agar poochhe).');
  try{
   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(testLevel){ // 3 second asli mic level dikhao — mic chal raha hai ya nahi, saaf pata chalega
+   micMsg('🎤 Mic test: kuch bolo… level bar hilna chahiye.');
+   try{const AC=window.AudioContext||window.webkitAudioContext;const ctx=new AC();
+    const src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();an.fftSize=512;src.connect(an);
+    const buf=new Uint8Array(an.frequencyBinCount);const wrap=document.getElementById('micLevelWrap'),bar=document.getElementById('micLevel');
+    wrap.style.display='block';let peak=0;const t0=Date.now();
+    await new Promise(res=>{const tick=()=>{an.getByteTimeDomainData(buf);
+      let sum=0;for(const v of buf){const d=(v-128)/128;sum+=d*d}
+      const rms=Math.sqrt(sum/buf.length);peak=Math.max(peak,rms);
+      bar.style.width=Math.min(100,Math.round(rms*400))+'%';
+      if(Date.now()-t0<3000)requestAnimationFrame(tick);else res()};tick()});
+    wrap.style.display='none';ctx.close();
+    if(peak<0.01)micMsg('⚠️ Mic permission hai par awaaz bahut kam aa rahi hai — mic mute toh nahi? Headphone/mic check karo, phir Talk dabao.');
+   }catch(e){}}
   stream.getTracks().forEach(t=>t.stop());   // sirf permission test tha
   micOk=true;errCount=0;store.set('scrapMic','ok');
   micBtn.textContent='🎤 Mic: ON ✅';micMsg('✅ Mic mil gaya. Ab har command se pehle bolo: Scrap, phir command.');
@@ -350,51 +367,59 @@ async function ensureMic(){
    reply('Mic me dikkat aayi. Page refresh karke Mic Permission phir dabao, ya type karke command do.')}
   return false}
 }
-micBtn.onclick=async()=>{if(await ensureMic()){setWake(true,true);
+micBtn.onclick=async()=>{if(await ensureMic(true)){setWake(true,true);
  add('Scrap ON hai. Bolo: Scrap, YouTube kholo. Har command se pehle Scrap bolna hai.')}};
+const heardEl=document.getElementById('heard');
+function heard(t){if(heardEl)heardEl.textContent=t}
+const WAKE_RE=/^(?:(?:scrap|scrape|scrab|skrap|strap)\b|स्क्रैप|स्क्रेप)[\s,.:;!-]*(.*)$/i;
 function listen(forWake,win){
  win=win||((pipWin&&!pipWin.closed)?pipWin:window);
  const Ctor=win.SpeechRecognition||win.webkitSpeechRecognition;
  if(!Ctor){if(win===window)reply('Is browser me mic nahi hai — Chrome use karo, ya type karo.');return}
  if(recActive)return;
  let r;try{r=new Ctor()}catch(e){return}
- rec=r;recActive=true;r.lang='en-IN';r.interimResults=false;r.continuous=false;r.maxAlternatives=3;
+ rec=r;recActive=true;r.lang='en-IN';r.interimResults=true;r.continuous=true;r.maxAlternatives=3;
  robot.classList.add('listening');
  setStatus(wake?'👂 Sun raha hoon — sirf "Scrap" par jagunga. Bolo: Scrap, YouTube kholo.':'🎙 Sun raha hoon… bolo.');
+ r.onstart=()=>{errCount=0;heard('👂 Mic ON hai — bolo: Scrap, YouTube kholo')};
  r.onresult=e=>{
-  errCount=0;
-  const alts=[...e.results[0]].map(a=>a.transcript.trim()).filter(Boolean);
-  const t=alts.find(a=>/scrap|स्क्रैप|kholo|search|chalao|bajao|timer|task/i.test(a))||alts[0]||'';
-  if(!t)return;
-  if(speechSynthesis.speaking&&/khol diya|sun raha hoon|haan,? boliye/i.test(t))return; // apni awaaz na sune
-  // Wake-word ONLY: bina "Scrap" koi command nahi chalega.
-  // Sirf ek chhoot hai — khaali "Scrap" bolne ke baad Scrap
-  // "Haan, boliye" kehta hai, tab agla ek command bina wake word chalega.
-  const m=t.match(/^(?:scrap\b|स्क्रैप)[, ]*(.*)/i);
-  if(m){const cmd=(m[1]||'').trim();
-   if(cmd){awaitingUntil=0;handle(cmd)}
-   else{awaitingUntil=Date.now()+15000;reply('Haan, boliye. Kya karna hai?')}}
-  else if(Date.now()<awaitingUntil){awaitingUntil=0;handle(t)}
-  // warna sab ignore — aas-paas ki baatein, YouTube ki awaaz, kuch nahi chalega
+  if(speechSynthesis.speaking)return; // apni awaaz kabhi command nahi banegi
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   const res=e.results[i];
+   const alts=[...res].map(a=>a.transcript.trim()).filter(Boolean);
+   const t=alts.find(a=>WAKE_RE.test(a))||alts[0]||'';
+   if(!t)continue;
+   if(!res.isFinal){heard('👂 Sun raha: "'+t+'"');continue}
+   errCount=0;heard('✅ Suna: "'+t+'"');
+   // Wake-word ONLY: bina "Scrap" koi command nahi chalega.
+   // Khaali "Scrap" ke baad ek command bina wake word chalega.
+   const m=t.match(WAKE_RE);
+   if(m){const cmd=(m[1]||'').replace(/^[\s,.:;!-]+/,'').trim();
+    if(cmd&&!/^(on|off)\b/i.test(cmd)){awaitingUntil=0;handle(cmd)}
+    else if(!cmd){awaitingUntil=Date.now()+15000;reply('Haan, boliye. Kya karna hai?')}}
+   else if(Date.now()<awaitingUntil){awaitingUntil=0;handle(t)}
+   else heard('✅ Suna: "'+t+'" — command ke liye pehle bolo: Scrap');
+  }
  };
  r.onerror=e=>{
+  heard('⚠️ Mic error: '+e.error);
   if(e.error==='not-allowed'){
-   micOk=false;errCount=99;   // loop roko — Mic Permission button se phir shuru hoga
+   micOk=false;errCount=99;
    setStatus('Mic permission nahi mili — 🎤 Mic Permission button dabao.');
    micMsg('❌ Mic permission nahi mili. Site setting ON hai toh system mic setting aur Chrome me seedha kholna check karo.');
    if(Date.now()-lastHint>30000){lastHint=Date.now();
-    reply('Mic permission nahi mili. Upar Mic Permission button dabao — wahi sahi wajah batayega.')}} 
+    reply('Mic permission nahi mili. Upar Mic Permission button dabao — wahi sahi wajah batayega.')}}
   else if(e.error==='service-not-allowed'){
    micOk=false;errCount=99;
    setStatus('Is browser me voice service band hai — Google Chrome me kholo.');
    if(Date.now()-lastHint>30000){lastHint=Date.now();
-    reply('Is browser me bolke command band hai. Scrap ko Google Chrome me kholo, wahan chalega.')}} 
+    reply('Is browser me bolke command band hai. Scrap ko Google Chrome me kholo, wahan chalega.')}}
   else if(e.error==='audio-capture'){
    micOk=false;errCount=99;
    setStatus('Mic nahi mila ya busy hai — mic check karke Mic Permission dabao.')}
   else if(e.error==='network'){errCount++;
    if(errCount===3)setStatus('Voice service tak nahi pahunch raha — internet check karo, ya type karke command do.')}
-  else if(e.error!=='aborted')errCount++;
+  else if(e.error!=='aborted'&&e.error!=='no-speech')errCount++;
  };
  r.onend=()=>{recActive=false;robot.classList.remove('listening');
   if(wake&&micOk&&errCount<99){clearTimeout(restartTimer);
@@ -456,6 +481,10 @@ window.addEventListener('pageshow',()=>{if(wake&&micOk&&!recActive)setTimeout(()
 wakeLabel();
 if(wake)setStatus('👂 Scrap ON hai — ek baar 🎙 Talk dabao (mic permission ke liye), phir har command se pehle bolo Scrap.');
 if(store.get('scrapMic')==='ok')micMsg('Mic pehle mil chuka hai — Talk dabate hi sunna shuru hoga.');
+(async()=>{try{const ua=navigator.userAgent;const br=/Edg\//.test(ua)?'Edge':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':'dusra browser';
+ let perm='?';try{perm=(await navigator.permissions.query({name:'microphone'})).state}catch(e){}
+ micMsg('Check: '+br+' · secure page: '+(window.isSecureContext?'haan':'nahi')+' · voice recognition: '+(SR?'hai':'NAHI — Chrome chahiye')+' · mic permission: '+perm+(perm==='granted'?' ✅ — Talk dabao, prompt nahi aayega':''));
+ }catch(e){}})();
 // Key
 const keyState=document.getElementById('keyState');
 function showKey(){keyState.textContent=store.get('scrapGroqKey')?'✅ AI brain connected (key sirf is browser me hai)':'AI brain abhi off hai — commands phir bhi chalte hain.'}

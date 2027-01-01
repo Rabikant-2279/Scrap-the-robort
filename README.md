@@ -145,3 +145,11 @@ Comment what you liked and your suggestions — **let's build together.** 🤝
 2. Page par **🎤 Mic Permission / Test** dabao — yahi button sach me permission maangta hai. Site setting me pehle se Allow hai toh prompt nahi aayega, seedha "Mic mil gaya" dikhega.
 3. Phir bhi nahi ho toh laptop ki **system mic setting** me Chrome ON karo — Windows: Settings → Privacy → Microphone; Mac: System Settings → Privacy & Security → Microphone.
 4. Brave/Firefox/in-app browser me voice recognition band hota hai — Chrome use karo. Type karke command har jagah chalega.
+
+
+## Mic nahi chal raha? (v16)
+
+1. Scrap ko seedha **Google Chrome** me kholo (kisi app ke andar nahi).
+2. **🎤 Mic Permission / Test** dabao — 3 second mic level bar hilna chahiye. Site setting me mic pehle se Allow hai toh prompt nahi aayega, seedha test chalega.
+3. **🎙 Talk** dabao. Screen par `👂 Mic ON hai` aur bolte hi `Sun raha: "..."` dikhna chahiye — jo suna, woh screen par dikhega.
+4. Har command se pehle bolo sirf **"Scrap"** — jaise `Scrap, YouTube kholo`.
