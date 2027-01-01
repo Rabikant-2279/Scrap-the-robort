@@ -86,7 +86,12 @@ button.ghost{background:#162f5e;color:#eef3ff;border:1px solid #274a86}
 <script>
 const log=document.getElementById('log'),inp=document.getElementById('inp'),robot=document.getElementById('robot');
 function add(t,who){const d=document.createElement('div');d.className='msg '+(who||'scrap');d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
-let voiceOn=localStorage.getItem('scrapVoice')!=='off';localStorage.removeItem('scrapRaviVoice');
+const store={get(k){try{return store.get(k)}catch(e){return null}},
+ set(k,v){try{store.set(k,v)}catch(e){}},
+ del(k){try{store.del(k)}catch(e){}}};
+let voiceOn=store.get('scrapVoice')!=='off';store.del('scrapRaviVoice');
+const voiceBtn=document.getElementById('voiceBtn');
+function showVoice(){voiceBtn.textContent='🔊 Voice: '+(voiceOn?'ON':'OFF')}
 function speak(t){try{if(!voiceOn)return;robot.classList.add('speaking');
  // Humanized fallback: Indian voice, sentence-by-sentence with natural
  // pauses, pronunciation fixes for TTS only (display text unchanged).
@@ -105,9 +110,9 @@ function speak(t){try{if(!voiceOn)return;robot.classList.add('speaking');
  speechSynthesis.speak(u)})}catch(e){}}
 function reply(t){add(t);speak(t)}
 const SITES={youtube:'https://www.youtube.com',spotify:'https://open.spotify.com',github:'https://github.com',linkedin:'https://www.linkedin.com',gmail:'https://mail.google.com',whatsapp:'https://web.whatsapp.com',google:'https://www.google.com','vs code':'https://vscode.dev',vscode:'https://vscode.dev',instagram:'https://www.instagram.com',chatgpt:'https://chatgpt.com',gemini:'https://gemini.google.com',claude:'https://claude.ai',perplexity:'https://www.perplexity.ai',amazon:'https://www.amazon.in',flipkart:'https://www.flipkart.com',facebook:'https://www.facebook.com',twitter:'https://x.com','x.com':'https://x.com',telegram:'https://web.telegram.org',netflix:'https://www.netflix.com',hotstar:'https://www.hotstar.com',maps:'https://maps.google.com',drive:'https://drive.google.com',docs:'https://docs.google.com',sheets:'https://sheets.google.com',calendar:'https://calendar.google.com',meet:'https://meet.google.com',notion:'https://www.notion.so',canva:'https://www.canva.com',figma:'https://www.figma.com','stack overflow':'https://stackoverflow.com',leetcode:'https://leetcode.com',codechef:'https://www.codechef.com',hackerrank:'https://www.hackerrank.com',geeksforgeeks:'https://www.geeksforgeeks.org',codeforces:'https://codeforces.com','study guide':'https://rabikant-2279.github.io/ai-study-guide/',portfolio:'https://rabikant-2279.github.io/portfolio/',courses:'https://www.worldwideexcellencebridge.me/courses',website:'https://www.worldwideexcellencebridge.me'};
-let notes=JSON.parse(localStorage.getItem('scrapNotes')||'[]');
+let notes=JSON.parse(store.get('scrapNotes')||'[]');
 async function brain(q){
- const key=localStorage.getItem('scrapGroqKey');if(!key)return null;
+ const key=store.get('scrapGroqKey');if(!key)return null;
  const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:'openai/gpt-oss-20b',messages:[{role:'system',content:'You are Scrap Robot, a friendly voice agent by Rabikant Chaudhary (Worldwide Excellence Bridge, Bengaluru). Reply like a real person talking: short, warm Hinglish (mix Hindi words in Roman script with easy English), contractions, one idea per sentence, natural pauses with commas and full stops. Never use slang address terms. Use a calm, neutral assistant voice and tone. Write numbers as words when speaking them. Avoid lists, symbols, and long sentences because your reply is spoken aloud. Never ask for OTP/password/payment.'},{role:'user',content:q}],max_tokens:300})});
  if(!r.ok)throw new Error('brain '+r.status);
  const j=await r.json();return j.choices[0].message.content.trim();
@@ -116,17 +121,17 @@ async function handle(raw){
  const q=raw.trim();if(!q)return;add(q,'me');inp.value='';
  const s=q.toLowerCase();
  if(/(otp|password|payment|delete|shutdown)/.test(s))return reply('Safety ke liye yeh kaam main nahi karunga. Kuch aur bataiye.');
+ if(await extraCommand(q,s))return;
  for(const name in SITES){if(s.includes(name)&&(s.includes('kholo')||s.includes('open')||s.includes('chalao'))){return openSite(SITES[name],name)}}
  if(s.startsWith('search ')||s.includes('search karo')){const t=q.replace(/search( karo)?/i,'').trim();return openSite('https://www.google.com/search?q='+encodeURIComponent(t),'Search: '+t)}
- if(s.includes('time')||s.includes('samay'))return reply('Abhi time hai '+new Date().toLocaleTimeString('en-IN'));
- if(s.includes('date')||s.includes('tarikh'))return reply('Aaj hai '+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
- if(s.startsWith('note ')||s.includes('note kar')){const n=q.replace(/note( kar( do| lo)?)?/i,'').trim();if(n){notes.push(n);localStorage.setItem('scrapNotes',JSON.stringify(notes));return reply('Note kar liya: '+n)}}
+ if(/\btime\b/.test(s)||s.includes('samay'))return reply('Abhi time hai '+new Date().toLocaleTimeString('en-IN'));
+ if(/\bdate\b/.test(s)||s.includes('tarikh'))return reply('Aaj hai '+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+ if(s.startsWith('note ')||s.includes('note kar')){const n=q.replace(/note( kar( do| lo)?)?/i,'').trim();if(n){notes.push(n);store.set('scrapNotes',JSON.stringify(notes));return reply('Note kar liya: '+n)}}
  if(s.includes('notes dikhao')||s.includes('mere notes'))return reply(notes.length?('Tumhare notes: '+notes.join(' | ')):'Abhi koi note nahi hai.');
  const math=s.match(/([\d.]+)\s*([+\-*/x])\s*([\d.]+)/);
  if(math){const a=+math[1],b=+math[3],op=math[2];const v=op=='+'?a+b:op=='-'?a-b:op=='/'?a/b:a*b;return reply(a+' '+op+' '+b+' = '+v)}
  if(s.includes('wikipedia')||s.startsWith('wiki ')){const t=q.replace(/wikipedia|wiki/i,'').trim();
  try{const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t));const j=await r.json();return reply(j.extract||'Woh topic nahi mila.')}catch(e){return reply('Wikipedia se jawab nahi aaya.')}}
- if(await extraCommand(q,s))return;
  try{const b=await brain(q);if(b)return reply(b)}catch(e){return reply('AI brain se jawab nahi aaya — key check karo, ya command bolo jaise "YouTube kholo".')}
  reply('Samajh gaya. Bina AI key ke main commands chala sakta hu — "YouTube kholo", "Search Python tutorial", "Note kar lo class 7 baje", "45 x 6". Real jawab ke liye neeche free Groq key daalo.');
 }
@@ -134,7 +139,7 @@ document.getElementById('sendBtn').onclick=()=>handle(inp.value);
 inp.addEventListener('keydown',e=>{if(e.key==='Enter')handle(inp.value)});
 ['YouTube par Python tutorial chalao','Mausam kaisa hai','2 minute ka timer lagao','Task add karo DSA revise karna hai','100 dollar rupees me kitne','Help, kya kar sakte ho'].forEach(c=>{
  const el=document.createElement('span');el.className='chip';el.textContent=c;el.onclick=()=>handle(c);document.getElementById('chips').appendChild(el)});
-const taskStore={get:async()=>JSON.parse(localStorage.getItem('scrapTasks')||'[]'),set:async v=>localStorage.setItem('scrapTasks',JSON.stringify(v))};
+const taskStore={get:async()=>JSON.parse(store.get('scrapTasks')||'[]'),set:async v=>store.set('scrapTasks',JSON.stringify(v))};
 
 // ---- Any work by command: roz ke kaam bina AI key ke bhi ----
 const JOKES=[
@@ -159,8 +164,8 @@ async function extraCommand(q,s){
   return done(JOKES[Math.floor(Math.random()*JOKES.length)]);
  if(s.includes('motivat')||s.includes('hausla')||s.includes('himmat do'))
   return done(MOTIVATION[Math.floor(Math.random()*MOTIVATION.length)]);
- if(/(voice|awaaz|awaz)\s*(band|off)/.test(s)){voiceOn=false;localStorage.setItem('scrapVoice',voiceOn?'on':'off');showVoice();add('Voice band kar di. Chalu karne ke liye bolo: voice chalu karo.');return true}
- if(/(voice|awaaz|awaz)\s*(chalu|on|shuru)/.test(s)){voiceOn=true;localStorage.setItem('scrapVoice',voiceOn?'on':'off');showVoice();return done('Voice chalu kar di.')}
+ if(/(voice|awaaz|awaz)\s*(band|off)/.test(s)){voiceOn=false;store.set('scrapVoice',voiceOn?'on':'off');showVoice();add('Voice band kar di. Chalu karne ke liye bolo: voice chalu karo.');return true}
+ if(/(voice|awaaz|awaz)\s*(chalu|on|shuru)/.test(s)){voiceOn=true;store.set('scrapVoice',voiceOn?'on':'off');showVoice();return done('Voice chalu kar di.')}
  if(s.includes('chup')||s.trim()==='stop'||s.includes('bolna band')){
   speechSynthesis.cancel();add('Theek hai, chup ho gaya.');return true}
  if(/hey scrap\s*(band|off)/.test(s)||s.includes('sunna band')){
@@ -266,17 +271,32 @@ async function extraCommand(q,s){
 // command bina wake word ke bhi chalta hai. YouTube tab par rehna hai toh
 // Mini Scrap (Picture-in-Picture) window hamesha upar rehti hai.
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,recActive=false,wake=localStorage.getItem('scrapWake')==='on';
-let followUntil=0,restartTimer=null,pipWin=null,pipStatus=null;
+let rec=null,recActive=false,wake=store.get('scrapWake')==='on';
+let followUntil=0,restartTimer=null,pipWin=null,pipStatus=null,errCount=0,lastHint=0;
 const wakeBtn=document.getElementById('wakeBtn'),statusEl=document.getElementById('status');
 function setStatus(t){statusEl.textContent=t;if(pipStatus)pipStatus.textContent=t}
 function wakeLabel(){wakeBtn.textContent='👂 Hey Scrap: '+(wake?'ON':'OFF')}
+let siteWin=null;
 function openSite(url,label){
  if(SR&&!wake)setWake(true,true);          // site ke baad bhi sunta rahe
  followUntil=Date.now()+20000;             // agla command bina wake word
- const w=window.open(url,'scrapSite','popup=yes,width=1280,height=820');
- if(!w)window.open(url,'_blank');          // popup block ho toh naya tab
- reply(label+' khol diya. Main sun raha hoon, bolo agla command kya hai?');
+ let w=null;
+ try{
+  if(siteWin&&!siteWin.closed){siteWin.location.href=url;siteWin.focus();w=siteWin}
+  else{w=window.open(url,'scrapSite','popup=yes,width=1280,height=820');
+       if(w)siteWin=w}
+ }catch(e){}
+ if(!w){ // Voice command par Chrome popup rok deta hai — chup nahi, link do
+  const d=add(label+' kholne ke liye yeh button dabao (Chrome ne voice se popup roka hai). Address bar me popups Allow kar doge toh agli baar khud khulega. Main sun raha hoon, agla command bolo.');
+  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';
+  a.textContent='▶ '+label+' kholo';
+  a.style.cssText='display:inline-block;margin-top:8px;padding:10px 16px;background:#f5b301;color:#111;border-radius:10px;font-weight:700;text-decoration:none';
+  a.onclick=()=>{followUntil=Date.now()+20000;if(wake&&!recActive)setTimeout(()=>listen(true),600)};
+  d.appendChild(document.createElement('br'));d.appendChild(a);
+  speak(label+' kholne ke liye screen par button dabao. Main sun raha hoon.');
+ }else{
+  reply(label+' khol diya. Main sun raha hoon, bolo agla command kya hai?');
+ }
  setTimeout(()=>{if(wake&&!recActive)listen(true)},900);
 }
 function listen(forWake,win){
@@ -285,43 +305,55 @@ function listen(forWake,win){
  if(!Ctor){if(win===window)reply('Is browser me mic nahi hai — Chrome use karo, ya type karo.');return}
  if(recActive)return;
  let r;try{r=new Ctor()}catch(e){return}
- rec=r;recActive=true;r.lang='en-IN';r.interimResults=false;r.continuous=false;
+ rec=r;recActive=true;r.lang='en-IN';r.interimResults=false;r.continuous=false;r.maxAlternatives=3;
  robot.classList.add('listening');
  setStatus(wake?'👂 Sun raha hoon — kabhi bhi bolo "Hey Scrap", phir command.':'🎙 Sun raha hoon… bolo.');
  r.onresult=e=>{
-  const t=e.results[0][0].transcript.trim();if(!t)return;
+  errCount=0;
+  const alts=[...e.results[0]].map(a=>a.transcript.trim()).filter(Boolean);
+  const t=alts.find(a=>/scrap|स्क्रैप|kholo|search|chalao|bajao|timer|task/i.test(a))||alts[0]||'';
+  if(!t)return;
   if(speechSynthesis.speaking&&/khol diya|sun raha hoon|haan,? boliye/i.test(t))return; // apni awaaz na sune
   if(forWake){
-   const m=t.match(/(?:hey|hi|hello|ok)\s+scrap\b[, ]*(.*)/i)||t.match(/^scrap\b[, ]+(.+)/i);
+   const m=t.match(/(?:hey|hi|hello|ok|हे|हाय)\s+(?:scrap|स्क्रैप)\b[, ]*(.*)/i)||t.match(/^(?:scrap|स्क्रैप)\b[, ]+(.+)/i);
    if(m){followUntil=Date.now()+20000;const cmd=(m[1]||'').trim();
     if(cmd)handle(cmd);else reply('Haan, boliye. Kya karna hai?')}
    else if(Date.now()<followUntil){followUntil=Date.now()+20000;handle(t)}
+   else if(/kholo|search|chalao|bajao|timer|task add|mausam/i.test(t)&&Date.now()-lastHint>30000){
+    lastHint=Date.now();reply('Sun liya. Pehle bolo Hey Scrap, phir command — jaise Hey Scrap, YouTube kholo.')}
    // warna aas-paas ki baatein ignore — sirf "Hey Scrap" par jagega
   }else{followUntil=Date.now()+20000;handle(t)}
  };
  r.onerror=e=>{
   if(e.error==='not-allowed'||e.error==='service-not-allowed'){
-   wake=false;localStorage.setItem('scrapWake','off');wakeLabel();
-   setStatus('Mic permission band hai — browser ke address bar se mic allow karo.');
-   reply('Mic permission nahi mili. Address bar me mic allow karke phir Talk dabaiye.')}
+   // Wake setting band mat karo — sirf batao, Talk dabane par phir try hoga
+   errCount=99;
+   setStatus('Mic permission band hai — address bar se mic Allow karo, phir Talk dabao.');
+   if(Date.now()-lastHint>30000){lastHint=Date.now();
+    reply('Mic permission nahi mili. Address bar me mic allow karke phir Talk dabaiye.')}} 
+  else if(e.error==='network'){errCount++;
+   if(errCount===3)setStatus('Voice service tak nahi pahunch raha — internet check karo, ya type karke command do.')}
+  else if(e.error!=='aborted')errCount++;
  };
  r.onend=()=>{recActive=false;robot.classList.remove('listening');
-  if(wake){clearTimeout(restartTimer);
-   restartTimer=setTimeout(()=>listen(true),speechSynthesis.speaking?1700:350)}
-  else setStatus('Talk dabao — phir kabhi bhi bolo "Hey Scrap", Siri ki tarah.')};
+  if(wake&&errCount<99){clearTimeout(restartTimer);
+   const wait=errCount?Math.min(8000,500*Math.pow(2,errCount)):350;
+   const again=()=>{if(speechSynthesis.speaking){restartTimer=setTimeout(again,500)}else listen(true)};
+   restartTimer=setTimeout(again,wait)}
+  else if(!wake)setStatus('Talk dabao — phir kabhi bhi bolo "Hey Scrap", Siri ki tarah.')};
  try{r.start()}catch(e){recActive=false;
   if(wake)setTimeout(()=>listen(true),1000)}
 }
 function setWake(on,quiet){
- wake=on;localStorage.setItem('scrapWake',on?'on':'off');wakeLabel();
+ wake=on;store.set('scrapWake',on?'on':'off');wakeLabel();
  if(on){if(!quiet)reply('Hey Scrap ON. Ab kabhi bhi bolo, main sun raha hoon. Band karne ke liye yahi button dabao.');
   if(!recActive)listen(true)}
  else{clearTimeout(restartTimer);followUntil=0;if(rec)try{rec.stop()}catch(e){}
   setStatus('Hey Scrap OFF hai. Talk dabao ya Hey Scrap ON karo.')}
 }
-wakeBtn.onclick=()=>setWake(!wake);
+wakeBtn.onclick=()=>{errCount=0;setWake(!wake)};
 document.getElementById('talkBtn').onclick=()=>{
- followUntil=Date.now()+20000;
+ errCount=0;followUntil=Date.now()+20000;
  if(SR&&!wake){setWake(true,true);
   add('Hey Scrap ON kar diya — ab kabhi bhi bolo "Hey Scrap", Siri ki tarah. Band karne ke liye Hey Scrap button dabao.')}
  else if(!recActive)listen(true);
@@ -359,24 +391,21 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('focus',()=>{if(wake&&!recActive&&!document.hidden)setTimeout(()=>listen(true),300)});
 window.addEventListener('pageshow',()=>{if(wake&&!recActive)setTimeout(()=>listen(true),300)});
 wakeLabel();
-if(wake)setWake(true,true); // pehle ON tha toh khud resume (mic permission chahiye hoga)
+if(wake){setStatus('👂 Hey Scrap ON hai — ek baar kahin click karo ya Talk dabao, main sunna shuru kar dunga.');
+ const kick=()=>{errCount=0;if(wake&&!recActive)listen(true);
+  document.removeEventListener('pointerdown',kick);document.removeEventListener('keydown',kick)};
+ document.addEventListener('pointerdown',kick);document.addEventListener('keydown',kick)}
 // Key
 const keyState=document.getElementById('keyState');
-function showKey(){keyState.textContent=localStorage.getItem('scrapGroqKey')?'✅ AI brain connected (key sirf is browser me hai)':'AI brain abhi off hai — commands phir bhi chalte hain.'}
-document.getElementById('keyBtn').onclick=()=>{const v=document.getElementById('keyInp').value.trim();if(v){localStorage.setItem('scrapGroqKey',v);document.getElementById('keyInp').value='';showKey();
-const voiceBtn=document.getElementById('voiceBtn');
-function showVoice(){voiceBtn.textContent='🔊 Voice: '+(voiceOn?'ON':'OFF')}
-voiceBtn.onclick=()=>{voiceOn=!voiceOn;localStorage.setItem('scrapVoice',voiceOn?'on':'off');showVoice();if(!voiceOn)speechSynthesis.cancel();else reply('Namaste. Main Scrap Robot hoon. Boliye, kya karna hai?')};
-showVoice();reply('AI brain jud gaya. Ab kuch bhi poochhiye.')}};
-document.getElementById('keyDel').onclick=()=>{localStorage.removeItem('scrapGroqKey');showKey();
-const voiceBtn=document.getElementById('voiceBtn');
-function showVoice(){voiceBtn.textContent='🔊 Voice: '+(voiceOn?'ON':'OFF')}
-voiceBtn.onclick=()=>{voiceOn=!voiceOn;localStorage.setItem('scrapVoice',voiceOn?'on':'off');showVoice();if(!voiceOn)speechSynthesis.cancel();else reply('Namaste. Main Scrap Robot hoon. Boliye, kya karna hai?')};
-showVoice();reply('Key hata di.')};
+function showKey(){keyState.textContent=store.get('scrapGroqKey')?'✅ AI brain connected (key sirf is browser me hai)':'AI brain abhi off hai — commands phir bhi chalte hain.'}
+document.getElementById('keyBtn').onclick=()=>{const v=document.getElementById('keyInp').value.trim();
+ if(v){store.set('scrapGroqKey',v);document.getElementById('keyInp').value='';showKey();
+  reply('AI brain jud gaya. Ab kuch bhi poochhiye.')}};
+document.getElementById('keyDel').onclick=()=>{store.del('scrapGroqKey');showKey();reply('Key hata di.')};
 showKey();
-const voiceBtn=document.getElementById('voiceBtn');
-function showVoice(){voiceBtn.textContent='🔊 Voice: '+(voiceOn?'ON':'OFF')}
-voiceBtn.onclick=()=>{voiceOn=!voiceOn;localStorage.setItem('scrapVoice',voiceOn?'on':'off');showVoice();if(!voiceOn)speechSynthesis.cancel();else reply('Namaste. Main Scrap Robot hoon. Boliye, kya karna hai?')};
+voiceBtn.onclick=()=>{voiceOn=!voiceOn;store.set('scrapVoice',voiceOn?'on':'off');showVoice();
+ if(!voiceOn)speechSynthesis.cancel();
+ else reply('Namaste. Main Scrap Robot hoon. Boliye, kya karna hai?')};
 showVoice();
 // PWA install
 let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;void 0});
