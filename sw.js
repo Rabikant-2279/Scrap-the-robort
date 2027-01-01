@@ -1,2 +1,2 @@
-const C='scrap-v4';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['.','index.html','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png','assets/voice/greeting.mp3','assets/voice/listening.mp3','assets/voice/done.mp3','assets/voice/opened.mp3','assets/voice/safety.mp3']))));
+const C='scrap-v5';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['.','index.html','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png','assets/voice/greeting.mp3','assets/voice/listening.mp3','assets/voice/done.mp3','assets/voice/opened.mp3','assets/voice/safety.mp3']))));
 self.addEventListener('fetch',e=>{if(e.request.method==='GET')e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
