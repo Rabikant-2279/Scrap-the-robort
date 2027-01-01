@@ -29,6 +29,23 @@ python scrap_jarvis.py             # real mode -> http://127.0.0.1:8790
 ```
 Windows: double-click `START-SCRAP.bat` · Mac/Linux: `./start-scrap.sh`
 
+### 🌙 Background mode — terminal band, Scrap chalta rahega
+```bash
+python scrap_jarvis.py --background              # background me chalao
+python scrap_jarvis.py --background --wake-listen # + hamesha "Hey Scrap" suno (mic)
+python scrap_jarvis.py --status                   # chal raha hai ya nahi
+python scrap_jarvis.py --stop                     # band karo
+python scrap_jarvis.py --restart
+python scrap_jarvis.py --install-autostart        # laptop on/login = Scrap khud start
+python scrap_jarvis.py --uninstall-autostart
+python scrap_jarvis.py --tray                     # system-tray icon (pip install pystray)
+```
+Windows: `START-SCRAP-BACKGROUND.bat` / `STOP-SCRAP.bat` · Mac/Linux: `./start-background.sh` / `./stop-scrap.sh`
+PID + log: `~/.scrap-robot/` · Ek hi Scrap chalega — dusra start nahi hoga.
+Confirm-wale (yellow) kaam background voice se auto nahi hote; page khol ke Haan dabana hoga.
+> Web app browser tab ke andar rehta hai — tab band = mic band (browser ka rule hai).
+> Sach-much ka background chahiye toh Desktop App ka background mode hi hai.
+
 **Make a real installable app (.exe):**
 ```bat
 desktop\build-app.bat      :: creates dist\ScrapRobot.exe
@@ -64,6 +81,7 @@ cd desktop && python test_scrap_jarvis.py
 ```
 
 ## Roadmap
+- [x] Background mode (daemon + autostart + tray + wake-listen)
 - [ ] Multi-step agent loop (click → see screen → next step)
 - [ ] Phone control
 - [ ] Scrap inside AI Study Guide as a voice helper

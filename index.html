@@ -55,6 +55,11 @@ button.ghost{background:#162f5e;color:#eef3ff;border:1px solid #274a86}
 <div class="row"><input type="text" id="keyInp" placeholder="Groq API key (gsk_...)"><button id="keyBtn">Save Key</button><button class="ghost" id="keyDel">Remove</button></div>
 <small id="keyState"></small></div>
 
+<div class="card"><h3>🌙 Background me chalega?</h3>
+<p>Sach baat bro: <b>web app tab band karne par mic band ho jata hai</b> — yeh browser ka safety rule hai, koi website isse nahi tod sakti. Tab khula rakho toh "Hey Scrap" wake mode chalega. Screen band na ho, iske liye:</p>
+<div class="row"><button class="ghost" id="awakeBtn">🔆 Screen ON rakho: OFF</button></div>
+<p><small>Sach-much ka background (terminal/tab band, phir bhi Scrap sune aur kaam kare) <b>Desktop App</b> me hai: <code>python scrap_jarvis.py --background --wake-listen</code> — laptop on hote hi khud start ke liye <code>--install-autostart</code>.</small></p></div>
+
 <div class="card"><h3>🖥 Real computer control chahiye?</h3>
 <p>Web app browser ke andar rehta hai — apps kholna, file edit, screen click ke liye <b>Scrap Desktop App</b> chalao (repo ke <code>desktop/</code> folder me hai). Wahi asli Jarvis mode hai.</p></div>
 <p style="text-align:center"><small>Built by Rabikant Chaudhary · Founder, Worldwide Excellence Bridge, Bengaluru · +91 9031303022</small></p>
@@ -119,6 +124,19 @@ showKey();
 let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('installBtn').style.display='block'});
 document.getElementById('installBtn').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+// Screen wake lock: tab khula hai toh screen band nahi hogi, wake mode chalega
+let wakeLock=null;const awakeBtn=document.getElementById('awakeBtn');
+awakeBtn.onclick=async()=>{
+ if(wakeLock){await wakeLock.release();wakeLock=null;awakeBtn.textContent='🔆 Screen ON rakho: OFF';return}
+ try{wakeLock=await navigator.wakeLock.request('screen');
+  awakeBtn.textContent='🔆 Screen ON rakho: ON';
+  wakeLock.addEventListener('release',()=>{wakeLock=null;awakeBtn.textContent='🔆 Screen ON rakho: OFF'});
+  reply('Screen ON rahegi bro. Hey Scrap wake mode bhi ON kar lo, phir bina chhuye bolo.');
+ }catch(e){reply('Is browser me screen-awake nahi hai bro — Chrome try karo.')}
+};
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&wake)add('Tab background me gaya bro — browser mic rok dega. Wapas aao toh Hey Scrap phir chalega. Sach-much background ke liye Desktop App chalao.');
+});
 add('Namaste bro! Main Scrap Robot hu — 2022 me bana tha, ab voice agent ban gaya hu. Bolo: "YouTube kholo" ya Talk dabake bolo.');
 </script>
 </body>
