@@ -47,6 +47,7 @@ button.ghost{background:#162f5e;color:#eef3ff;border:1px solid #274a86}
 <input type="text" id="inp" placeholder='Bolo ya likho: "YouTube kholo"'>
 <button id="sendBtn">Send</button>
 <button class="ghost" id="wakeBtn">👂 Hey Scrap: OFF</button>
+<button class="ghost" id="voiceBtn">🎤 Ravi Voice: ON</button>
 </div>
 <div class="chips" id="chips"></div>
 
@@ -67,8 +68,16 @@ button.ghost{background:#162f5e;color:#eef3ff;border:1px solid #274a86}
 <script>
 const log=document.getElementById('log'),inp=document.getElementById('inp'),robot=document.getElementById('robot');
 function add(t,who){const d=document.createElement('div');d.className='msg '+(who||'scrap');d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
-function speak(t){try{robot.classList.add('speaking');const u=new SpeechSynthesisUtterance(t);u.lang=/[\u0900-\u097F]/.test(t)?'hi-IN':'en-IN';u.onend=()=>robot.classList.remove('speaking');speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function reply(t){add(t);speak(t)}
+let raviVoice=localStorage.getItem('scrapRaviVoice')!=='off',clipAudio=null;
+function speak(t,clip){try{robot.classList.add('speaking');
+ if(clip&&raviVoice){if(clipAudio)clipAudio.pause();speechSynthesis.cancel();
+  clipAudio=new Audio('assets/voice/'+clip+'.mp3');
+  clipAudio.onended=()=>robot.classList.remove('speaking');
+  clipAudio.onerror=()=>speak(t);
+  clipAudio.play().catch(()=>speak(t));return}
+ const u=new SpeechSynthesisUtterance(t);u.lang=/[\u0900-\u097F]/.test(t)?'hi-IN':'en-IN';u.rate=0.98;u.pitch=1.0;
+ u.onend=()=>robot.classList.remove('speaking');speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function reply(t,clip){add(t);speak(t,clip)}
 const SITES={youtube:'https://www.youtube.com',spotify:'https://open.spotify.com',github:'https://github.com',linkedin:'https://www.linkedin.com',gmail:'https://mail.google.com',whatsapp:'https://web.whatsapp.com',google:'https://www.google.com','vs code':'https://vscode.dev',vscode:'https://vscode.dev',instagram:'https://www.instagram.com',chatgpt:'https://chatgpt.com'};
 let notes=JSON.parse(localStorage.getItem('scrapNotes')||'[]');
 async function brain(q){
@@ -80,12 +89,12 @@ async function brain(q){
 async function handle(raw){
  const q=raw.trim();if(!q)return;add(q,'me');inp.value='';
  const s=q.toLowerCase();
- if(/(otp|password|payment|delete|shutdown)/.test(s))return reply('Yeh main nahi karunga bro — safety first. Kuch aur bolo.');
- for(const name in SITES){if(s.includes(name)&&(s.includes('kholo')||s.includes('open')||s.includes('chalao'))){window.open(SITES[name],'_blank');return reply(name+' khol diya bro.')}}
- if(s.startsWith('search ')||s.includes('search karo')){const t=q.replace(/search( karo)?/i,'').trim();window.open('https://www.google.com/search?q='+encodeURIComponent(t),'_blank');return reply('Search kar diya: '+t)}
+ if(/(otp|password|payment|delete|shutdown)/.test(s))return reply('Yeh main nahi karunga bro — safety first. Kuch aur bolo.','safety');
+ for(const name in SITES){if(s.includes(name)&&(s.includes('kholo')||s.includes('open')||s.includes('chalao'))){window.open(SITES[name],'_blank');return reply(name+' khol diya bro.','opened')}}
+ if(s.startsWith('search ')||s.includes('search karo')){const t=q.replace(/search( karo)?/i,'').trim();window.open('https://www.google.com/search?q='+encodeURIComponent(t),'_blank');return reply('Search kar diya: '+t,'done')}
  if(s.includes('time')||s.includes('samay'))return reply('Abhi time hai '+new Date().toLocaleTimeString('en-IN'));
  if(s.includes('date')||s.includes('tarikh'))return reply('Aaj hai '+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
- if(s.startsWith('note ')||s.includes('note kar')){const n=q.replace(/note( kar( do| lo)?)?/i,'').trim();if(n){notes.push(n);localStorage.setItem('scrapNotes',JSON.stringify(notes));return reply('Note kar liya: '+n)}}
+ if(s.startsWith('note ')||s.includes('note kar')){const n=q.replace(/note( kar( do| lo)?)?/i,'').trim();if(n){notes.push(n);localStorage.setItem('scrapNotes',JSON.stringify(notes));return reply('Note kar liya: '+n,'done')}}
  if(s.includes('notes dikhao')||s.includes('mere notes'))return reply(notes.length?('Tumhare notes: '+notes.join(' | ')):'Abhi koi note nahi hai bro.');
  const math=s.match(/([\d.]+)\s*([+\-*/x])\s*([\d.]+)/);
  if(math){const a=+math[1],b=+math[3],op=math[2];const v=op=='+'?a+b:op=='-'?a-b:op=='/'?a/b:a*b;return reply(a+' '+op+' '+b+' = '+v)}
@@ -105,7 +114,7 @@ function listen(forWake){
  rec=new SR();rec.lang='en-IN';rec.interimResults=false;
  robot.classList.add('listening');
  rec.onresult=e=>{const t=e.results[0][0].transcript;
-   if(forWake){if(/hey scrap|scrap/i.test(t)){const cmd=t.replace(/.*scrap/i,'').trim();cmd?handle(cmd):reply('Han bro, bolo?')} }
+   if(forWake){if(/hey scrap|scrap/i.test(t)){const cmd=t.replace(/.*scrap/i,'').trim();cmd?handle(cmd):reply('Han bro, bolo?','listening')} }
    else handle(t)};
  rec.onend=()=>{robot.classList.remove('listening');if(wake)setTimeout(()=>listen(true),400)};
  rec.onerror=()=>robot.classList.remove('listening');
@@ -113,13 +122,28 @@ function listen(forWake){
 }
 document.getElementById('talkBtn').onclick=()=>listen(false);
 const wakeBtn=document.getElementById('wakeBtn');
-wakeBtn.onclick=()=>{wake=!wake;wakeBtn.textContent='👂 Hey Scrap: '+(wake?'ON':'OFF');if(wake){reply('Wake mode ON. Bolo: Hey Scrap, YouTube kholo');listen(true)}else if(rec)rec.stop()};
+wakeBtn.onclick=()=>{wake=!wake;wakeBtn.textContent='👂 Hey Scrap: '+(wake?'ON':'OFF');if(wake){reply('Wake mode ON. Bolo: Hey Scrap, YouTube kholo','listening');listen(true)}else if(rec)rec.stop()};
 // Key
 const keyState=document.getElementById('keyState');
 function showKey(){keyState.textContent=localStorage.getItem('scrapGroqKey')?'✅ AI brain connected (key sirf is browser me hai)':'AI brain abhi off hai — commands phir bhi chalte hain.'}
-document.getElementById('keyBtn').onclick=()=>{const v=document.getElementById('keyInp').value.trim();if(v){localStorage.setItem('scrapGroqKey',v);document.getElementById('keyInp').value='';showKey();reply('AI brain jud gaya bro. Ab kuch bhi poochho.')}};
-document.getElementById('keyDel').onclick=()=>{localStorage.removeItem('scrapGroqKey');showKey();reply('Key hata di bro.')};
+document.getElementById('keyBtn').onclick=()=>{const v=document.getElementById('keyInp').value.trim();if(v){localStorage.setItem('scrapGroqKey',v);document.getElementById('keyInp').value='';showKey();
+const voiceBtn=document.getElementById('voiceBtn');
+function showVoice(){voiceBtn.textContent='🎤 Ravi Voice: '+(raviVoice?'ON':'OFF')}
+voiceBtn.onclick=()=>{raviVoice=!raviVoice;localStorage.setItem('scrapRaviVoice',raviVoice?'on':'off');showVoice();
+ if(raviVoice)reply('Namaste bro! Main Scrap Robot hu, Ravi sir ki awaaz me. Bolo, ho jayega.','greeting')};
+showVoice();reply('AI brain jud gaya bro. Ab kuch bhi poochho.','done')}};
+document.getElementById('keyDel').onclick=()=>{localStorage.removeItem('scrapGroqKey');showKey();
+const voiceBtn=document.getElementById('voiceBtn');
+function showVoice(){voiceBtn.textContent='🎤 Ravi Voice: '+(raviVoice?'ON':'OFF')}
+voiceBtn.onclick=()=>{raviVoice=!raviVoice;localStorage.setItem('scrapRaviVoice',raviVoice?'on':'off');showVoice();
+ if(raviVoice)reply('Namaste bro! Main Scrap Robot hu, Ravi sir ki awaaz me. Bolo, ho jayega.','greeting')};
+showVoice();reply('Key hata di bro.','done')};
 showKey();
+const voiceBtn=document.getElementById('voiceBtn');
+function showVoice(){voiceBtn.textContent='🎤 Ravi Voice: '+(raviVoice?'ON':'OFF')}
+voiceBtn.onclick=()=>{raviVoice=!raviVoice;localStorage.setItem('scrapRaviVoice',raviVoice?'on':'off');showVoice();
+ if(raviVoice)reply('Namaste bro! Main Scrap Robot hu, Ravi sir ki awaaz me. Bolo, ho jayega.','greeting')};
+showVoice();
 // PWA install
 let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;document.getElementById('installBtn').style.display='block'});
 document.getElementById('installBtn').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}};
